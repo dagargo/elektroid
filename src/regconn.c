@@ -25,6 +25,7 @@
 #include "connectors/efactor.h"
 #include "connectors/elektron.h"
 #include "connectors/logue.h"
+#include "connectors/machinedrum.h"
 #include "connectors/microbrute.h"
 #include "connectors/microfreak.h"
 #include "connectors/monomachine.h"
@@ -52,6 +53,7 @@ regconn_register ()
 	       &CONNECTOR_CZ,
 	       &CONNECTOR_ELEKTRON,
 	       &CONNECTOR_LOGUE,
+	       &CONNECTOR_MACHINEDRUM,
 	       &CONNECTOR_MICROBRUTE,
 	       &CONNECTOR_MICROFREAK,
 	       &CONNECTOR_MONOMACHINE,
