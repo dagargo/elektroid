@@ -63,6 +63,8 @@ gint sds_sample_save (struct backend *backend, const gchar * path,
 
 gint sds_rename_by_id (struct backend *backend, guint id, const gchar * dst);
 
+gint sds_rename_by_id (struct backend *backend, guint id, const gchar * dst);
+
 gint sds_rename (struct backend *backend, const gchar * src,
 		 const gchar * dst);
 
