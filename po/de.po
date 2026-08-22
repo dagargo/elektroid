@@ -537,16 +537,16 @@ msgstr "Im Dateimanager _Anzeigen"
 
 #: res/elektroid.ui:1863
 #, fuzzy
-msgid "Show _Remote"
+msgid "Show Remote"
 msgstr "Zeige Remote"
 
-#: res/elektroid.ui:1876
-msgid "_Preferences "
-msgstr "_Einstellungen "
+#: res/elektroid.ui:1874
+msgid "Preferences"
+msgstr "Einstellungen"
 
-#: res/elektroid.ui:1900
-msgid "_About"
-msgstr "_Info"
+#: res/elektroid.ui:1898
+msgid "About"
+msgstr "Info"
 
 #: res/elektroid.ui:2007 res/elektroid.ui:2471
 msgid "Go to Parent Directory"
@@ -664,11 +664,7 @@ msgstr "Lösche Aufgaben in der Warteschlange"
 msgid "Clear Finished Tasks"
 msgstr "Abgeschlossene Aufgaben aufräumen"
 
-#: res/elektroid.ui:3846
-msgid "Preferences"
-msgstr "Einstellungen"
-
-#: res/elektroid.ui:3898
+#: res/elektroid.ui:3896
 msgid "Play sample while loading"
 msgstr "Abspielen vom Sample während des Ladens"
 

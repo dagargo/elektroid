@@ -531,17 +531,17 @@ msgstr "Obri amb l'editor extern"
 msgid "Show in File Manager"
 msgstr "Mostra al navegador de fitxers"
 
-#: res/elektroid.ui:1863
-msgid "Show _Remote"
+#: res/elektroid.ui:1861
+msgid "Show Remote"
 msgstr "Mostrar remoto"
 
-#: res/elektroid.ui:1876
-msgid "_Preferences "
-msgstr "_Preferències"
+#: res/elektroid.ui:1874
+msgid "Preferences"
+msgstr "Preferències"
 
-#: res/elektroid.ui:1900
-msgid "_About"
-msgstr "_Quant a"
+#: res/elektroid.ui:1898
+msgid "About"
+msgstr "Quant a"
 
 #: res/elektroid.ui:2007 res/elektroid.ui:2471
 msgid "Go to Parent Directory"
@@ -660,11 +660,7 @@ msgstr "Elimina les tasques de la cua"
 msgid "Clear Finished Tasks"
 msgstr "Neteja les tasques terminadas"
 
-#: res/elektroid.ui:3846
-msgid "Preferences"
-msgstr "Preferencies"
-
-#: res/elektroid.ui:3898
+#: res/elektroid.ui:3896
 msgid "Play sample while loading"
 msgstr "Reproduïx mostra al carregar"
 

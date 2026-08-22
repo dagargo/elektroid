@@ -533,17 +533,17 @@ msgstr "Abrir com um editor externo"
 msgid "Show in File Manager"
 msgstr "Mostrar no gerenciador de arquivos"
 
-#: res/elektroid.ui:1863
-msgid "Show _Remote"
+#: res/elektroid.ui:1861
+msgid "Show Remote"
 msgstr ""
 
-#: res/elektroid.ui:1876
-msgid "_Preferences "
+#: res/elektroid.ui:1874
+msgid "Preferences"
 msgstr ""
 
-#: res/elektroid.ui:1900
-msgid "_About"
-msgstr "_Sobre"
+#: res/elektroid.ui:1898
+msgid "About"
+msgstr "Sobre"
 
 #: res/elektroid.ui:2007 res/elektroid.ui:2471
 msgid "Go to Parent Directory"
@@ -662,11 +662,7 @@ msgstr "Remover tarefas em fila"
 msgid "Clear Finished Tasks"
 msgstr "Limpar tarefas concluídas"
 
-#: res/elektroid.ui:3846
-msgid "Preferences"
-msgstr ""
-
-#: res/elektroid.ui:3898
+#: res/elektroid.ui:3896
 msgid "Play sample while loading"
 msgstr ""
 
