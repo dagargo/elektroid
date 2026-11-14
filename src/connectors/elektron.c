@@ -289,38 +289,6 @@ elektron_set_slot (struct item *item)
 }
 
 static void
-elektron_print_smplrw (struct item_iterator *iter,
-		       struct backend *backend,
-		       const struct fs_operations *fs_ops)
-{
-  gchar hsize[LABEL_MAX];
-  struct elektron_iterator_data *data = iter->data;
-
-  get_human_size (iter->item.size, FALSE, hsize, LABEL_MAX);
-  printf ("%c %10s %08x %s\n", iter->item.type,
-	  hsize, data->hash, iter->item.name);
-}
-
-static void
-elektron_print_data (struct item_iterator *iter,
-		     struct backend *backend,
-		     const struct fs_operations *fs_ops)
-{
-  gchar hsize[LABEL_MAX];
-  struct elektron_iterator_data *data = iter->data;
-  gboolean info = (fs_ops->options & FS_OPTION_SHOW_INFO_COLUMN) &&
-    *iter->item.object_info;
-
-  get_human_size (iter->item.size, FALSE, hsize, LABEL_MAX);
-  printf ("%c %04x %d %d %*s %*s %-*s%s%s%s\n", iter->item.type,
-	  data->operations, data->has_valid_data, data->has_metadata,
-	  DEFAULT_PRINT_COL_SIZE_LEN, hsize,
-	  DEFAULT_PRINT_COL_SLOT_LEN, iter->item.slot,
-	  DEFAULT_PRINT_COL_NAME_LEN, iter->item.name,
-	  info ? " [ " : "", iter->item.object_info, info ? " ]" : "");
-}
-
-static void
 elektron_free_iterator_data (void *iter_data)
 {
   struct elektron_iterator_data *data = iter_data;
@@ -3915,7 +3883,6 @@ static const struct fs_operations FS_SAMPLES_OPERATIONS = {
   .max_name_len = ELEKTRON_NAME_MAX_LEN,
   .readdir = elektron_read_samples_dir,
   .file_exists = elektron_sample_file_exists,
-  .print_item = elektron_print_smplrw,
   .mkdir = elektron_create_samples_dir,
   .delete = elektron_delete_samples_item,
   .rename = elektron_move_samples_item,
@@ -3936,7 +3903,6 @@ static const struct fs_operations FS_RAW_ANY_OPERATIONS = {
   .max_name_len = ELEKTRON_NAME_MAX_LEN,
   .readdir = elektron_read_raw_dir,
   .file_exists = elektron_raw_file_exists,
-  .print_item = elektron_print_smplrw,
   .mkdir = elektron_create_raw_dir,
   .delete = elektron_delete_raw_item,
   .rename = elektron_move_raw_item,
@@ -3960,7 +3926,6 @@ static const struct fs_operations FS_RAW_PRESETS_OPERATIONS = {
   .max_name_len = ELEKTRON_NAME_MAX_LEN,
   .readdir = elektron_read_raw_dir,
   .file_exists = elektron_raw_file_exists,
-  .print_item = elektron_print_smplrw,
   .mkdir = elektron_create_raw_dir,
   .delete = elektron_delete_raw_item,
   .rename = elektron_move_raw_item,
@@ -3979,7 +3944,6 @@ static const struct fs_operations FS_DATA_ANY_OPERATIONS = {
   .options = FS_OPTION_SLOT_STORAGE,
   .name = "data",
   .readdir = elektron_read_data_dir_any,
-  .print_item = elektron_print_data,
   .delete = elektron_clear_data_item_any,
   .move = elektron_move_data_item_any,
   .copy = elektron_copy_data_item_any,
@@ -4002,7 +3966,6 @@ static const struct fs_operations FS_DATA_PRJ_OPERATIONS = {
   .gui_icon = FS_ICON_PROJECT,
   .file_icon = FS_ICON_PROJECT,
   .readdir = elektron_read_data_dir_prj,
-  .print_item = elektron_print_data,
   .delete = elektron_clear_data_item_prj,
   .move = elektron_move_data_item_prj,
   .copy = elektron_copy_data_item_prj,
@@ -4026,7 +3989,6 @@ static const struct fs_operations FS_DATA_SND_OPERATIONS = {
   .gui_icon = FS_ICON_PRESET,
   .file_icon = FS_ICON_PRESET,
   .readdir = elektron_read_data_dir_snd,
-  .print_item = elektron_print_data,
   .delete = elektron_clear_data_item_snd,
   .move = elektron_move_data_item_snd,
   .copy = elektron_copy_data_item_snd,
@@ -4049,7 +4011,6 @@ static const struct fs_operations FS_DATA_PST_OPERATIONS = {
   .gui_icon = FS_ICON_PRESET,
   .file_icon = FS_ICON_PRESET,
   .readdir = elektron_read_data_dir_pst,
-  .print_item = elektron_print_data,
   .delete = elektron_clear_data_item_pst,
   .move = elektron_move_data_item_pst,
   .copy = elektron_copy_data_item_pst,
@@ -4073,7 +4034,6 @@ static const struct fs_operations FS_DATA_TAKT_II_PST_OPERATIONS = {
   .gui_icon = FS_ICON_PRESET,
   .file_icon = FS_ICON_PRESET,
   .readdir = elektron_read_data_dir_snd,
-  .print_item = elektron_print_data,
   .delete = elektron_clear_data_item_snd,
   .move = elektron_move_data_item_snd,
   .copy = elektron_copy_data_item_snd,
@@ -4098,7 +4058,6 @@ static const struct fs_operations FS_DATA_SAMPLES_OPERATIONS = {
   .gui_icon = FS_ICON_WAVE,
   .file_icon = FS_ICON_WAVE,
   .readdir = elektron_read_data_dir_sample,
-  .print_item = elektron_print_data,
   .delete = elektron_clear_data_item_sample,
   .move = elektron_move_data_item_sample,
   .copy = elektron_copy_data_item_sample,

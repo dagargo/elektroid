@@ -77,14 +77,12 @@ struct item
   gint32 id;
   // A FS_OPTION_SLOT_STORAGE might fill the slot.
   // The slot will be shown on the GUI if FS_OPTION_SHOW_SLOT_COLUMN is used.
-  // If the filesystem uses the default print_item, it will be used by the CLI.
-  // In these both cases, the slot must be filled.
-  // If a filesystem has a custom print_item and is not using FS_OPTION_SHOW_SLOT_COLUMN, it might be left unfilled.
-  // A slot must have the same length and format of the hardware. A63 or 031 are valid values.
+  // In any case, the slot must be initialized.
+  // A slot must have the same length and format of the hardware. "A63", "A 63", "A063" or even "[A 063]" are valid values.
   gchar slot[ITEM_SLOT_MAX];
   gint64 size;
-  //Optionally filled up structs by filesystems.
-  //Filesystem options must indicate if these are in use with FS_OPTION_SHOW_SAMPLE_COLUMNS and FS_OPTION_SHOW_INFO_COLUMN.
+  // Optionally filled up structs by filesystems.
+  // Filesystem options must indicate if these are in use with FS_OPTION_SHOW_SAMPLE_COLUMNS and FS_OPTION_SHOW_INFO_COLUMN.
   struct sample_info sample_info;
   gchar object_info[ITEM_OBJECT_INFO_MAX];
 };
@@ -105,9 +103,6 @@ struct item_iterator
 };
 
 struct fs_operations;
-
-typedef void (*fs_print_item) (struct item_iterator *, struct backend *,
-			       const struct fs_operations *);
 
 typedef gint (*fs_init_iter_func) (struct backend * backend,
 				   struct item_iterator * iter,
@@ -154,7 +149,6 @@ struct fs_operations
   guint32 max_name_len;
   fs_init_iter_func readdir;	//This function runs on its own thread so it can take as long as needed in order to make calls to item_iterator_next not to wait for IO.
   fs_file_exists file_exists;
-  fs_print_item print_item;	// Optional. If not used, the default printing will be used.
   fs_path_func mkdir;
   fs_path_func delete;
   fs_src_dst_func rename;

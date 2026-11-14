@@ -269,14 +269,7 @@ cli_list (int argc, gchar *argv[], int *optind)
   while (!item_iterator_next (&iter) &&
 	 controllable_is_active (&controllable))
     {
-      if (fs_ops->print_item)
-	{
-	  fs_ops->print_item (&iter, &backend, fs_ops);
-	}
-      else
-	{
-	  cli_print_item (&iter, &backend, fs_ops);
-	}
+      cli_print_item (&iter, &backend, fs_ops);
     }
 
   item_iterator_free (&iter);
