@@ -1152,8 +1152,131 @@ cli_print_help (const gchar *argv0)
   g_free (exec_name);
 }
 
-int
-main (int argc, gchar *argv[])
+static gboolean
+cli_try_device_command (int argc, gchar *argv[], const gchar *command,
+			gint *err)
+{
+  gboolean is_device_command = TRUE;
+
+  if (!strcmp (command, "ld") || !strcmp (command, "list-devices"))
+    {
+      *err = cli_ld ();
+    }
+  else if (!strcmp (command, "info") || !strcmp (command, "info-device"))
+    {
+      *err = cli_info (argc, argv, &optind);
+    }
+  else if (!strcmp (command, "df") || !strcmp (command, "info-storage"))
+    {
+      *err = cli_df (argc, argv, &optind);
+    }
+  else if (!strcmp (command, "send"))
+    {
+      *err = cli_send (argc, argv, &optind);
+    }
+  else if (!strcmp (command, "receive"))
+    {
+      *err = cli_receive (argc, argv, &optind);
+    }
+  else if (!strcmp (command, "upgrade"))
+    {
+      *err = cli_upgrade_os (argc, argv, &optind);
+    }
+  else if (!strcmp (command, "play"))
+    {
+      *err = cli_play (argc, argv, &optind);
+    }
+  else if (!strcmp (command, "record"))
+    {
+      *err = cli_record (argc, argv, &optind);
+    }
+  else
+    {
+      is_device_command = FALSE;
+    }
+
+  return is_device_command;
+}
+
+static gboolean
+cli_try_fs_command (int argc, gchar *argv[], const gchar *command, gint *err)
+{
+  gboolean is_fs_command = TRUE;
+
+  *err = command_set_parts (command, &connector, &fs, &op);
+  if (*err)
+    {
+      return FALSE;
+    }
+
+  debug_print (1, "Connector: \"%s\"; filesystem: \"%s\"; operation: \"%s\"",
+	       connector, fs, op);
+
+  if (!strcmp (op, "ls") || !strcmp (op, "list"))
+    {
+      *err = cli_list (argc, argv, &optind);
+    }
+  else if (!strcmp (op, "mkdir"))
+    {
+      *err = cli_command_path (argc, argv, &optind,
+			       GET_FS_OPS_OFFSET (mkdir));
+    }
+  else if (!strcmp (op, "rm") || !strcmp (op, "rmdir"))
+    {
+      *err = cli_command_path (argc, argv, &optind,
+			       GET_FS_OPS_OFFSET (delete));
+    }
+  else if (!strcmp (op, "download") || !strcmp (op, "dl"))
+    {
+      *err = cli_download (argc, argv, &optind, 0);
+    }
+  else if (!strcmp (op, "rdownload") || !strcmp (op, "rdl") ||
+	   !strcmp (op, "backup"))
+    {
+      *err = cli_download (argc, argv, &optind, 1);
+    }
+  else if (!strcmp (op, "upload") || !strcmp (op, "ul"))
+    {
+      *err = cli_upload (argc, argv, &optind);
+    }
+  else if (!strcmp (op, "cl"))
+    {
+      *err = cli_command_path (argc, argv, &optind,
+			       GET_FS_OPS_OFFSET (delete));
+    }
+  else if (!strcmp (op, "cp"))
+    {
+      *err = cli_command_src_dst (argc, argv, &optind,
+				  GET_FS_OPS_OFFSET (copy));
+    }
+  else if (!strcmp (op, "sw"))
+    {
+      *err = cli_command_src_dst (argc, argv, &optind,
+				  GET_FS_OPS_OFFSET (swap));
+    }
+  else if (!strcmp (op, "mv"))
+    {
+      *err = cli_command_mv_rename (argc, argv, &optind);
+    }
+  else
+    {
+      is_fs_command = FALSE;
+    }
+
+  if (backend_check (&backend))
+    {
+      backend_destroy (&backend);
+    }
+
+  g_free (connector);
+  g_free (fs);
+  g_free (op);
+
+  return is_fs_command;
+}
+
+gint
+main (gint argc, gchar *argv[])
 {
   gint c;
   gint err;
@@ -1215,114 +1338,23 @@ main (int argc, gchar *argv[])
   preferences_load ();
   preferences_set_boolean (PREF_KEY_MIX, FALSE);	//This might be required by devices using the audio link.
 
-  if (!strcmp (command, "ld") || !strcmp (command, "list-devices"))
+  if (cli_try_device_command (argc, argv, command, &err))
     {
-      err = cli_ld ();
+      debug_print (1, "Device command `%s' executed. Exit: %d.", command,
+		   err);
     }
-  else if (!strcmp (command, "info") || !strcmp (command, "info-device"))
+  else if (cli_try_fs_command (argc, argv, command, &err))
     {
-      err = cli_info (argc, argv, &optind);
-    }
-  else if (!strcmp (command, "df") || !strcmp (command, "info-storage"))
-    {
-      err = cli_df (argc, argv, &optind);
-    }
-  else if (!strcmp (command, "send"))
-    {
-      err = cli_send (argc, argv, &optind);
-    }
-  else if (!strcmp (command, "receive"))
-    {
-      err = cli_receive (argc, argv, &optind);
-    }
-  else if (!strcmp (command, "upgrade"))
-    {
-      err = cli_upgrade_os (argc, argv, &optind);
-    }
-  else if (!strcmp (command, "play"))
-    {
-      err = cli_play (argc, argv, &optind);
-    }
-  else if (!strcmp (command, "record"))
-    {
-      err = cli_record (argc, argv, &optind);
+      debug_print (1, "Filesystem command '%s' executed. Exit: %d.", command,
+		   err);
     }
   else
     {
-      err = command_set_parts (command, &connector, &fs, &op);
-      if (err)
-	{
-	  goto end;
-	}
-
-      debug_print (1,
-		   "Connector: \"%s\"; filesystem: \"%s\"; operation: \"%s\"",
-		   connector, fs, op);
-
-      if (!strcmp (op, "ls") || !strcmp (op, "list"))
-	{
-	  err = cli_list (argc, argv, &optind);
-	}
-      else if (!strcmp (op, "mkdir"))
-	{
-	  err = cli_command_path (argc, argv, &optind,
-				  GET_FS_OPS_OFFSET (mkdir));
-	}
-      else if (!strcmp (op, "rm") || !strcmp (op, "rmdir"))
-	{
-	  err = cli_command_path (argc, argv, &optind,
-				  GET_FS_OPS_OFFSET (delete));
-	}
-      else if (!strcmp (op, "download") || !strcmp (op, "dl"))
-	{
-	  err = cli_download (argc, argv, &optind, 0);
-	}
-      else if (!strcmp (op, "rdownload") || !strcmp (op, "rdl") ||
-	       !strcmp (op, "backup"))
-	{
-	  err = cli_download (argc, argv, &optind, 1);
-	}
-      else if (!strcmp (op, "upload") || !strcmp (op, "ul"))
-	{
-	  err = cli_upload (argc, argv, &optind);
-	}
-      else if (!strcmp (op, "cl"))
-	{
-	  err = cli_command_path (argc, argv, &optind,
-				  GET_FS_OPS_OFFSET (delete));
-	}
-      else if (!strcmp (op, "cp"))
-	{
-	  err = cli_command_src_dst (argc, argv, &optind,
-				     GET_FS_OPS_OFFSET (copy));
-	}
-      else if (!strcmp (op, "sw"))
-	{
-	  err = cli_command_src_dst (argc, argv, &optind,
-				     GET_FS_OPS_OFFSET (swap));
-	}
-      else if (!strcmp (op, "mv"))
-	{
-	  err = cli_command_mv_rename (argc, argv, &optind);
-	}
-      else
-	{
-	  error_print ("Command '%s' not recognized", command);
-	  cli_print_help (argv[0]);
-	  err = EXIT_FAILURE;
-	}
-
-      if (backend_check (&backend))
-	{
-	  backend_destroy (&backend);
-	}
-
-      g_free (connector);
-      g_free (fs);
-      g_free (op);
+      error_print ("Command '%s' not recognized", command);
+      cli_print_help (argv[0]);
+      err = EXIT_FAILURE;
     }
 
-end:
   if (err && err != EXIT_FAILURE && err != -ECANCELED)
     {
       error_print ("Error: %s", g_strerror (-err));
@@ -1334,5 +1366,6 @@ end:
   regpref_unregister ();
 
   g_usleep (BE_REST_TIME_US * 2);
+
   return err ? EXIT_FAILURE : EXIT_SUCCESS;
 }
