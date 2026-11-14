@@ -66,6 +66,9 @@ test_command_set_parts ()
   CU_ASSERT_STRING_EQUAL (conn, "a");
   CU_ASSERT_STRING_EQUAL (fs, "b");
   CU_ASSERT_STRING_EQUAL (op, "c");
+  g_free (conn);
+  g_free (fs);
+  g_free (op);
 
   //This test is just here to document the issue with the hyphen as the parts separator.
   //No workaround is possible as both the connector and the filesystem might use a hyphen.
@@ -73,11 +76,23 @@ test_command_set_parts ()
   CU_ASSERT_STRING_EQUAL (conn, "a");
   CU_ASSERT_STRING_EQUAL (fs, "b");
   CU_ASSERT_STRING_EQUAL (op, "c-d");
+  g_free (conn);
+  g_free (fs);
+  g_free (op);
 
   CU_ASSERT_EQUAL (command_set_parts ("a-a:b:c", &conn, &fs, &op), 0);
   CU_ASSERT_STRING_EQUAL (conn, "a-a");
   CU_ASSERT_STRING_EQUAL (fs, "b");
   CU_ASSERT_STRING_EQUAL (op, "c");
+  g_free (conn);
+  g_free (fs);
+  g_free (op);
+
+  CU_ASSERT_EQUAL (command_set_parts ("a:b:c", &conn, &fs, NULL), 0);
+  CU_ASSERT_STRING_EQUAL (conn, "a");
+  CU_ASSERT_STRING_EQUAL (fs, "b:c");
+  g_free (conn);
+  g_free (fs);
 }
 
 gint
