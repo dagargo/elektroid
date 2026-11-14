@@ -150,7 +150,7 @@ cli_ld ()
 }
 
 static gint
-cli_connect (const gchar *device_path)
+cli_init_backend (const gchar *device_path)
 {
   struct backend_device device;
   GArray *devices = backend_get_devices ();
@@ -249,7 +249,7 @@ cli_list (int argc, gchar *argv[], int *optind)
       (*optind)++;
     }
 
-  err = cli_connect (device_path);
+  err = cli_init_backend (device_path);
   if (err)
     {
       return err;
@@ -296,7 +296,7 @@ cli_command_path (int argc, gchar *argv[], int *optind, gssize member_offset)
       (*optind)++;
     }
 
-  err = cli_connect (device_path);
+  err = cli_init_backend (device_path);
   if (err)
     {
       return err;
@@ -348,7 +348,7 @@ cli_command_src_dst (int argc, gchar *argv[], int *optind,
       return EXIT_FAILURE;
     }
 
-  err = cli_connect (device_src_path);
+  err = cli_init_backend (device_src_path);
   if (err)
     {
       return err;
@@ -392,7 +392,7 @@ cli_command_mv_rename (int argc, gchar *argv[], int *optind)
       (*optind)++;
     }
 
-  err = cli_connect (device_src_path);
+  err = cli_init_backend (device_src_path);
   if (err)
     {
       return err;
@@ -467,7 +467,7 @@ cli_info (int argc, gchar *argv[], int *optind)
       (*optind)++;
     }
 
-  err = cli_connect (device_path);
+  err = cli_init_backend (device_path);
   if (err)
     {
       return err;
@@ -523,7 +523,7 @@ cli_df (int argc, gchar *argv[], int *optind)
       (*optind)++;
     }
 
-  err = cli_connect (device_path);
+  err = cli_init_backend (device_path);
   if (err)
     {
       return err;
@@ -600,7 +600,7 @@ cli_upgrade_os (int argc, gchar *argv[], int *optind)
       (*optind)++;
     }
 
-  err = cli_connect (device_path);
+  err = cli_init_backend (device_path);
   if (err)
     {
       return err;
@@ -741,7 +741,7 @@ cli_download (int argc, gchar *argv[], int *optind, gint recursive)
       (*optind)++;
     }
 
-  err = cli_connect (device_src_path);
+  err = cli_init_backend (device_src_path);
   if (err)
     {
       return err;
@@ -862,7 +862,7 @@ cli_upload (int argc, gchar *argv[], int *optind)
       (*optind)++;
     }
 
-  err = cli_connect (device_dst_path);
+  err = cli_init_backend (device_dst_path);
   if (err)
     {
       return err;
@@ -904,7 +904,7 @@ cli_send (int argc, gchar *argv[], int *optind)
     }
 
   connector = "default";
-  err = cli_connect (device_dst_path);
+  err = cli_init_backend (device_dst_path);
   if (err)
     {
       return err;
@@ -962,7 +962,7 @@ cli_receive (int argc, gchar *argv[], int *optind)
     }
 
   connector = "default";
-  err = cli_connect (device_src_path);
+  err = cli_init_backend (device_src_path);
   if (err)
     {
       return err;
