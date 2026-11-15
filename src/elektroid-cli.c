@@ -231,34 +231,14 @@ cli_print_item (struct item_iterator *iter, struct backend *backend,
 }
 
 static gint
-cli_list (int argc, gchar *argv[], int *optind)
+cli_cmd_list (const gchar *path)
 {
   gint err;
-  const gchar *path;
   struct item_iterator iter;
-  const gchar *device_path;
-
-  if (*optind == argc)
-    {
-      error_print (ERR_MSG_REMOTE_PATH_MISSING);
-      return EXIT_FAILURE;
-    }
-  else
-    {
-      device_path = argv[*optind];
-      (*optind)++;
-    }
-
-  err = cli_init_backend (device_path);
-  if (err)
-    {
-      return err;
-    }
 
   RETURN_IF_NULL (fs_ops->readdir);
   RETURN_IF_NULL (fs_ops->get_exts);
 
-  path = cli_get_path (device_path);
   err = fs_ops->readdir (&backend, &iter, path,
 			 fs_ops->get_exts (&backend, fs_ops));
   if (err)
@@ -278,22 +258,20 @@ cli_list (int argc, gchar *argv[], int *optind)
 }
 
 static gint
-cli_command_path (int argc, gchar *argv[], int *optind, gssize member_offset)
+cli_init_remote_path (int argc, gchar *argv[], const gchar **path)
 {
-  const gchar *path;
-  const gchar *device_path;
   gint err;
-  fs_path_func f;
+  const gchar *device_path;
 
-  if (*optind == argc)
+  if (optind == argc)
     {
       error_print (ERR_MSG_REMOTE_PATH_MISSING);
       return EXIT_FAILURE;
     }
   else
     {
-      device_path = argv[*optind];
-      (*optind)++;
+      device_path = argv[optind];
+      (optind)++;
     }
 
   err = cli_init_backend (device_path);
@@ -302,42 +280,86 @@ cli_command_path (int argc, gchar *argv[], int *optind, gssize member_offset)
       return err;
     }
 
-  f = GET_FS_OPS_FUNC (fs_path_func, fs_ops, member_offset);
-  RETURN_IF_NULL (f);
+  *path = cli_get_path (device_path);
 
-  path = cli_get_path (device_path);
+  return EXIT_SUCCESS;
+}
+
+static gint
+cli_list (int argc, gchar *argv[])
+{
+  gint err;
+  const gchar *path;
+
+  err = cli_init_remote_path (argc, argv, &path);
+  if (err)
+    {
+      return err;
+    }
+
+  return cli_cmd_list (path);
+}
+
+static gint
+cli_cmd_path (gssize member_offset, const gchar *path)
+{
+  fs_path_func f = GET_FS_OPS_FUNC (fs_path_func, fs_ops, member_offset);
+  RETURN_IF_NULL (f);
   return f (&backend, path);
 }
 
 static gint
-cli_command_src_dst (int argc, gchar *argv[], int *optind,
-		     gssize member_offset)
+cli_path (int argc, gchar *argv[], gssize member_offset)
+{
+  gint err;
+  const gchar *path;
+
+  err = cli_init_remote_path (argc, argv, &path);
+  if (err)
+    {
+      return err;
+    }
+
+  return cli_cmd_path (member_offset, path);
+}
+
+static gint
+cli_cmd_src_dst (gssize member_offset, const gchar *src_path,
+		 const gchar *dst_path)
+{
+  fs_src_dst_func f = GET_FS_OPS_FUNC (fs_src_dst_func, fs_ops,
+				       member_offset);
+  RETURN_IF_NULL (f);
+  return f (&backend, src_path, dst_path);
+}
+
+static gint
+cli_command_src_dst (int argc, gchar *argv[], gssize member_offset)
 {
   const gchar *src_path, *dst_path;
   gchar *device_src_path, *device_dst_path;
   gint src_card, dst_card, err;
-  fs_src_dst_func f;
 
-  if (*optind == argc)
+  if (optind == argc)
     {
       error_print (ERR_MSG_REMOTE_PATH_SRC_MISSING);
       return EXIT_FAILURE;
     }
   else
     {
-      device_src_path = argv[*optind];
-      (*optind)++;
+      device_src_path = argv[optind];
+      optind++;
     }
 
-  if (*optind == argc)
+  if (optind == argc)
     {
       error_print ("Remote path destination missing");
       return EXIT_FAILURE;
     }
   else
     {
-      device_dst_path = argv[*optind];
-      (*optind)++;
+      device_dst_path = argv[optind];
+      optind++;
     }
 
   src_card = atoi (device_src_path);
@@ -354,42 +376,40 @@ cli_command_src_dst (int argc, gchar *argv[], int *optind,
       return err;
     }
 
-  f = GET_FS_OPS_FUNC (fs_src_dst_func, fs_ops, member_offset);
-  RETURN_IF_NULL (f);
-
   src_path = cli_get_path (device_src_path);
   dst_path = cli_get_path (device_dst_path);
-  return f (&backend, src_path, dst_path);
+
+  return cli_cmd_src_dst (member_offset, src_path, dst_path);
 }
 
 static gint
-cli_command_mv_rename (int argc, gchar *argv[], int *optind)
+cli_command_mv_rename (int argc, gchar *argv[])
 {
   const gchar *src_path, *dst_path;
   gchar *device_src_path, *device_dst_path;
   gint src_card, dst_card, err;
-  fs_src_dst_func f;
+  gssize member_offset;
 
-  if (*optind == argc)
+  if (optind == argc)
     {
       error_print (ERR_MSG_REMOTE_PATH_SRC_MISSING);
       return EXIT_FAILURE;
     }
   else
     {
-      device_src_path = argv[*optind];
-      (*optind)++;
+      device_src_path = argv[optind];
+      optind++;
     }
 
-  if (*optind == argc)
+  if (optind == argc)
     {
       error_print ("Remote path destination missing");
       return EXIT_FAILURE;
     }
   else
     {
-      device_dst_path = argv[*optind];
-      (*optind)++;
+      device_dst_path = argv[optind];
+      optind++;
     }
 
   err = cli_init_backend (device_src_path);
@@ -401,9 +421,8 @@ cli_command_mv_rename (int argc, gchar *argv[], int *optind)
   src_card = atoi (device_src_path);
   src_path = cli_get_path (device_src_path);
 
-  f = fs_ops->move;
   // If move is implemented, rename must behave the same way.
-  if (f)
+  if (fs_ops->move)
     {
       dst_card = atoi (device_dst_path);
       if (src_card != dst_card)
@@ -412,16 +431,16 @@ cli_command_mv_rename (int argc, gchar *argv[], int *optind)
 	  return EXIT_FAILURE;
 	}
       dst_path = cli_get_path (device_dst_path);
+      member_offset = GET_FS_OPS_OFFSET (move);
     }
   else
     {
-      f = fs_ops->rename;
-      RETURN_IF_NULL (f);
-
+      RETURN_IF_NULL (fs_ops->rename);
       dst_path = device_dst_path;
+      member_offset = GET_FS_OPS_OFFSET (rename);
     }
 
-  return f (&backend, src_path, dst_path);
+  return cli_cmd_src_dst (member_offset, src_path, dst_path);
 }
 
 static const gchar *
@@ -723,40 +742,12 @@ cli_download_dir (const gchar *src_path, const gchar *dst_path)
 }
 
 static gint
-cli_download (int argc, gchar *argv[], int *optind, gint recursive)
+cli_cmd_dl (const gchar *src_path, const gchar *dst_path, gint recursive)
 {
-  const gchar *src_path;
-  const gchar *dst_path;
-  gchar *device_src_path;
   gint err;
 
-  if (*optind == argc)
+  if (strcmp (dst_path, "."))
     {
-      error_print (ERR_MSG_REMOTE_PATH_MISSING);
-      return EXIT_FAILURE;
-    }
-  else
-    {
-      device_src_path = argv[*optind];
-      (*optind)++;
-    }
-
-  err = cli_init_backend (device_src_path);
-  if (err)
-    {
-      return err;
-    }
-
-  src_path = cli_get_path (device_src_path);
-
-  if (*optind == argc)
-    {
-      dst_path = ".";
-    }
-  else
-    {
-      dst_path = argv[*optind];
-
       debug_print (1, "Creating directory '%s'...", dst_path);
       err = g_mkdir_with_parents (dst_path, 0755);
       if (err)
@@ -800,7 +791,32 @@ cli_download (int argc, gchar *argv[], int *optind, gint recursive)
 }
 
 static gint
-cli_upload_item (const gchar *src_path, const gchar *dst_path)
+cli_download (int argc, gchar *argv[], gint recursive)
+{
+  gint err;
+  const gchar *src_path;
+  const gchar *dst_path;
+
+  err = cli_init_remote_path (argc, argv, &src_path);
+  if (err)
+    {
+      return err;
+    }
+
+  if (optind == argc)
+    {
+      dst_path = ".";
+    }
+  else
+    {
+      dst_path = argv[optind];
+    }
+
+  return cli_cmd_dl (src_path, dst_path, recursive);
+}
+
+static gint
+cli_cmd_ul (const gchar *src_path, const gchar *dst_path)
 {
   gint err;
   gchar *upload_path;
@@ -834,43 +850,30 @@ cli_upload_item (const gchar *src_path, const gchar *dst_path)
 }
 
 static gint
-cli_upload (int argc, gchar *argv[], int *optind)
+cli_upload (int argc, gchar *argv[])
 {
   gint err;
+  const gchar *src_path;
   const gchar *dst_path;
-  gchar *src_path, *device_dst_path;
 
-  if (*optind == argc)
+  if (optind == argc)
     {
       error_print ("Local path missing");
       return EXIT_FAILURE;
     }
   else
     {
-      src_path = argv[*optind];
-      (*optind)++;
+      src_path = argv[optind];
+      optind++;
     }
 
-  if (*optind == argc)
-    {
-      error_print (ERR_MSG_REMOTE_PATH_MISSING);
-      return EXIT_FAILURE;
-    }
-  else
-    {
-      device_dst_path = argv[*optind];
-      (*optind)++;
-    }
-
-  err = cli_init_backend (device_dst_path);
+  err = cli_init_remote_path (argc, argv, &dst_path);
   if (err)
     {
       return err;
     }
 
-  dst_path = cli_get_path (device_dst_path);
-
-  return cli_upload_item (src_path, dst_path);
+  return cli_cmd_ul (src_path, dst_path);
 }
 
 static gint
@@ -1198,6 +1201,17 @@ cli_try_device_command (int argc, gchar *argv[], const gchar *command,
   return is_device_command;
 }
 
+const gchar *CMD_ALIAS_LIST[] = { "ls", "list", NULL };
+const gchar *CMD_ALIAS_MKDIR[] = { "mkdir", NULL };
+const gchar *CMD_ALIAS_RM[] = { "rm", "rmdir", NULL };
+const gchar *CMD_ALIAS_DL[] = { "dl", "download", NULL };
+const gchar *CMD_ALIAS_RDL[] = { "rdl", "rdownload", "backup", NULL };
+const gchar *CMD_ALIAS_UL[] = { "ul", "upload", NULL };
+const gchar *CMD_ALIAS_CL[] = { "cl", NULL };
+const gchar *CMD_ALIAS_CP[] = { "cp", NULL };
+const gchar *CMD_ALIAS_SW[] = { "sw", NULL };
+const gchar *CMD_ALIAS_MV[] = { "mv", NULL };
+
 static gboolean
 cli_try_fs_command (int argc, gchar *argv[], const gchar *command, gint *err)
 {
@@ -1212,51 +1226,45 @@ cli_try_fs_command (int argc, gchar *argv[], const gchar *command, gint *err)
   debug_print (1, "Connector: \"%s\"; filesystem: \"%s\"; operation: \"%s\"",
 	       connector, fs, op);
 
-  if (!strcmp (op, "ls") || !strcmp (op, "list"))
+  if (g_strv_contains (CMD_ALIAS_LIST, op))
     {
-      *err = cli_list (argc, argv, &optind);
+      *err = cli_list (argc, argv);
     }
-  else if (!strcmp (op, "mkdir"))
+  else if (g_strv_contains (CMD_ALIAS_MKDIR, op))
     {
-      *err = cli_command_path (argc, argv, &optind,
-			       GET_FS_OPS_OFFSET (mkdir));
+      *err = cli_path (argc, argv, GET_FS_OPS_OFFSET (mkdir));
     }
-  else if (!strcmp (op, "rm") || !strcmp (op, "rmdir"))
+  else if (g_strv_contains (CMD_ALIAS_RM, op))
     {
-      *err = cli_command_path (argc, argv, &optind,
-			       GET_FS_OPS_OFFSET (delete));
+      *err = cli_path (argc, argv, GET_FS_OPS_OFFSET (delete));
     }
-  else if (!strcmp (op, "download") || !strcmp (op, "dl"))
+  else if (g_strv_contains (CMD_ALIAS_DL, op))
     {
-      *err = cli_download (argc, argv, &optind, 0);
+      *err = cli_download (argc, argv, 0);
     }
-  else if (!strcmp (op, "rdownload") || !strcmp (op, "rdl") ||
-	   !strcmp (op, "backup"))
+  else if (g_strv_contains (CMD_ALIAS_RDL, op))
     {
-      *err = cli_download (argc, argv, &optind, 1);
+      *err = cli_download (argc, argv, 1);
     }
-  else if (!strcmp (op, "upload") || !strcmp (op, "ul"))
+  else if (g_strv_contains (CMD_ALIAS_UL, op))
     {
-      *err = cli_upload (argc, argv, &optind);
+      *err = cli_upload (argc, argv);
     }
-  else if (!strcmp (op, "cl"))
+  else if (g_strv_contains (CMD_ALIAS_CL, op))
     {
-      *err = cli_command_path (argc, argv, &optind,
-			       GET_FS_OPS_OFFSET (delete));
+      *err = cli_path (argc, argv, GET_FS_OPS_OFFSET (delete));
     }
-  else if (!strcmp (op, "cp"))
+  else if (g_strv_contains (CMD_ALIAS_CP, op))
     {
-      *err = cli_command_src_dst (argc, argv, &optind,
-				  GET_FS_OPS_OFFSET (copy));
+      *err = cli_command_src_dst (argc, argv, GET_FS_OPS_OFFSET (copy));
     }
-  else if (!strcmp (op, "sw"))
+  else if (g_strv_contains (CMD_ALIAS_SW, op))
     {
-      *err = cli_command_src_dst (argc, argv, &optind,
-				  GET_FS_OPS_OFFSET (swap));
+      *err = cli_command_src_dst (argc, argv, GET_FS_OPS_OFFSET (swap));
     }
   else if (!strcmp (op, "mv"))
     {
-      *err = cli_command_mv_rename (argc, argv, &optind);
+      *err = cli_command_mv_rename (argc, argv);
     }
   else
     {
@@ -1273,6 +1281,154 @@ cli_try_fs_command (int argc, gchar *argv[], const gchar *command, gint *err)
   g_free (op);
 
   return is_fs_command;
+}
+
+static gboolean
+cli_try_shell (int argc, gchar *argv[], const gchar *command, gint *err)
+{
+  gsize len;
+  gchar *line;
+  GError *error = NULL;
+  const gchar *device_id;
+  GIOChannel *stdin_channel;
+
+  *err = command_set_parts (command, &connector, &fs, NULL);
+  if (*err)
+    {
+      return FALSE;
+    }
+
+  if (optind == argc)
+    {
+      error_print (ERR_MSG_REMOTE_PATH_MISSING);
+      return EXIT_FAILURE;
+    }
+  else
+    {
+      device_id = argv[optind];
+      optind++;
+    }
+
+  *err = cli_init_backend (device_id);
+  if (*err)
+    {
+      return EXIT_FAILURE;
+    }
+
+  stdin_channel = g_io_channel_unix_new (fileno (stdin));
+  while (1)
+    {
+      if (isatty (fileno (stdin)))
+	{
+	  g_printf ("%s:%s> ", connector, fs);
+	  fflush (stdout);
+	}
+
+      if (g_io_channel_read_line (stdin_channel, &line, &len, NULL, &error) ==
+	  G_IO_STATUS_NORMAL)
+	{
+	  gchar **cmds = g_strsplit (line, ";", -1);
+
+	  for (gchar ** cmd = cmds; *cmd; cmd++)
+	    {
+	      gchar **parts;
+	      g_strstrip (*cmd);
+
+	      if (!strlen (*cmd))
+		{
+		  continue;
+		}
+
+	      g_shell_parse_argv (*cmd, NULL, &parts, NULL);
+
+	      debug_print (1, "Running command '%s'...", *cmd);
+
+	      if (g_strv_contains (CMD_ALIAS_LIST, parts[0]) && parts[1])
+		{
+		  cli_cmd_list (parts[1]);
+		}
+	      else if (g_strv_contains (CMD_ALIAS_MKDIR, parts[0])
+		       && parts[1])
+		{
+		  cli_cmd_path (GET_FS_OPS_OFFSET (mkdir), parts[1]);
+		}
+	      else if (g_strv_contains (CMD_ALIAS_RM, parts[0]) && parts[1])
+		{
+		  cli_cmd_path (GET_FS_OPS_OFFSET (delete), parts[1]);
+		}
+	      else if (g_strv_contains (CMD_ALIAS_DL, parts[0]) && parts[1])
+		{
+		  cli_cmd_dl (parts[1], parts[2] ? parts[2] : ".", 0);
+		}
+	      else if (g_strv_contains (CMD_ALIAS_RDL, parts[0]) && parts[1])
+		{
+		  cli_cmd_dl (parts[1], parts[2] ? parts[2] : ".", 1);
+		}
+	      else if (g_strv_contains (CMD_ALIAS_UL, parts[0]) && parts[1]
+		       && parts[2])
+		{
+		  cli_cmd_ul (parts[1], parts[2]);
+		}
+	      else if (g_strv_contains (CMD_ALIAS_CL, parts[0]) && parts[1])
+		{
+		  cli_cmd_path (GET_FS_OPS_OFFSET (delete), parts[1]);
+		}
+	      else if (g_strv_contains (CMD_ALIAS_CP, parts[0]) && parts[1]
+		       && parts[2])
+		{
+		  cli_cmd_src_dst (GET_FS_OPS_OFFSET (copy), parts[1],
+				   parts[2]);
+		}
+	      else if (g_strv_contains (CMD_ALIAS_SW, parts[0]) && parts[1]
+		       && parts[2])
+		{
+		  cli_cmd_src_dst (GET_FS_OPS_OFFSET (swap), parts[1],
+				   parts[2]);
+		}
+	      else if (g_strv_contains (CMD_ALIAS_MV, parts[0]) && parts[1]
+		       && parts[2] && (fs_ops->move || fs_ops->rename))
+		{
+		  gssize member_offset =
+		    fs_ops->move ? GET_FS_OPS_OFFSET (move) :
+		    GET_FS_OPS_OFFSET (rename);
+		  cli_cmd_src_dst (member_offset, parts[1], parts[2]);
+		}
+	      else if (!strcmp (parts[0], "exit"))
+		{
+		  goto end;
+		}
+	      else
+		{
+		  error_print ("Command not recognized or incomplete");
+		}
+
+	      g_strfreev (parts);
+	    }
+
+	  g_strfreev (cmds);
+	  g_free (line);
+	}
+      else
+	{
+	  if (error)
+	    {
+	      error_print ("%s", error->message);
+	      g_error_free (error);
+	    }
+
+	  if (isatty (fileno (stdin)))
+	    {
+	      g_printf ("\n");
+	    }
+
+	  break;
+	}
+    }
+
+end:
+  g_io_channel_unref (stdin_channel);
+
+  return TRUE;
 }
 
 gint
@@ -1347,6 +1503,10 @@ main (gint argc, gchar *argv[])
     {
       debug_print (1, "Filesystem command '%s' executed. Exit: %d.", command,
 		   err);
+    }
+  else if (cli_try_shell (argc, argv, command, &err))
+    {
+      debug_print (1, "Shell executed. Exit: %d.", err);
     }
   else
     {
