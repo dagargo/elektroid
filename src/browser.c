@@ -1963,8 +1963,9 @@ browser_key_press (GtkWidget *widget, GdkEventKey *event, gpointer data)
       browser_load_dir (browser);
       return TRUE;
     }
-  else if (event->state & GDK_CONTROL_MASK
-	   && (event->keyval == GDK_KEY_U || event->keyval == GDK_KEY_u))
+  else if (event->keyval == GDK_KEY_BackSpace
+	   || (event->state & GDK_CONTROL_MASK
+	       && (event->keyval == GDK_KEY_U || event->keyval == GDK_KEY_u)))
     {
       browser_go_up (NULL, browser);
       return TRUE;
