@@ -2728,6 +2728,7 @@ browser_local_init (struct browser *browser, GtkBuilder *builder,
   browser_add_accel (browser, "<Ctrl>f",
 		     "action(local_browser.show_in_file_manager)");
   browser_add_accel (browser, "<Ctrl>u", "action(local_browser.go_up)");
+  browser_add_accel (browser, "BackSpace", "action(local_browser.go_up)");
   browser_add_accel (browser, "<Ctrl><Shift>n",
 		     "action(local_browser.add_dir)");
   browser_add_accel (browser, "<Ctrl>r", "action(local_browser.refresh)");
@@ -2858,6 +2859,7 @@ browser_remote_init (struct browser *browser, GtkBuilder *builder,
   browser_add_accel (browser, "<Ctrl>f",
 		     "action(remote_browser.show_in_file_manager)");
   browser_add_accel (browser, "<Ctrl>u", "action(remote_browser.go_up)");
+  browser_add_accel (browser, "BackSpace", "action(remote_browser.go_up)");
   browser_add_accel (browser, "<Ctrl><Shift>n",
 		     "action(remote_browser.add_dir)");
   browser_add_accel (browser, "<Ctrl>r", "action(remote_browser.refresh)");
