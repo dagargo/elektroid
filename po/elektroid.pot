@@ -6,9 +6,9 @@
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: elektroid 3.4\n"
+"Project-Id-Version: elektroid 3.5\n"
 "Report-Msgid-Bugs-To: dagargo@gmail.com\n"
-"POT-Creation-Date: 2026-08-22 09:13+0200\n"
+"POT-Creation-Date: 2026-12-08 11:44+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,124 +17,124 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: src/elektroid.c:206 src/elektroid.c:766 src/editor.c:2166 src/browser.c:658
-#: src/mactions/backend.c:194 src/mactions/backend.c:282
-#: src/mactions/microfreak.c:76 res/elektroid.ui:1464 res/elektroid.ui:3803
-#: res/elektroid.ui:4483 res/elektroid.ui:4582 res/elektroid.ui:4724
-#: res/elektroid.ui:5095
+#: src/elektroid.c:205 src/elektroid.c:801 src/editor.c:2194 src/browser.c:655
+#: src/mactions/backend.c:195 src/mactions/backend.c:283
+#: src/mactions/microfreak.c:76 res/elektroid.ui:1466 res/elektroid.ui:3805
+#: res/elektroid.ui:4485 res/elektroid.ui:4584 res/elektroid.ui:4726
+#: res/elektroid.ui:5097
 msgid "_Cancel"
 msgstr ""
 
-#: src/elektroid.c:207
+#: src/elektroid.c:206
 msgid "_Continue"
 msgstr ""
 
-#: src/elektroid.c:290 src/elektroid.c:297 src/editor.c:2422
+#: src/elektroid.c:324 src/elektroid.c:331 src/editor.c:2450
 msgid "Audio"
 msgstr ""
 
-#: src/elektroid.c:381 src/elektroid.c:1750
+#: src/elektroid.c:415 src/elektroid.c:1795
 msgid "Not connected"
 msgstr ""
 
-#: src/elektroid.c:764 src/editor.c:2164
+#: src/elektroid.c:799 src/editor.c:2192
 #, c-format
 msgid "Replace file “%s”?"
 msgstr ""
 
-#: src/elektroid.c:767
+#: src/elektroid.c:802
 msgid "_Skip"
 msgstr ""
 
-#: src/elektroid.c:768 src/editor.c:2167
+#: src/elektroid.c:803 src/editor.c:2195
 msgid "_Replace"
 msgstr ""
 
-#: src/elektroid.c:773
+#: src/elektroid.c:808
 msgid "Apply this action to all files"
 msgstr ""
 
-#: src/elektroid.c:1020 src/elektroid.c:1212 src/browser.c:2177
+#: src/elektroid.c:1055 src/elektroid.c:1247 src/browser.c:2174
 msgid "Preparing Tasks"
 msgstr ""
 
-#: src/elektroid.c:1020 src/elektroid.c:1212 src/browser.c:2178
+#: src/elektroid.c:1055 src/elektroid.c:1247 src/browser.c:2175
 #: src/progress_window.c:137
 msgid "Waiting..."
 msgstr ""
 
-#: src/elektroid.c:1304
+#: src/elektroid.c:1345
 #, c-format
 msgid "Device “%s” not recognized: %s"
 msgstr ""
 
-#: src/elektroid.c:1393
+#: src/elektroid.c:1436
 msgid "Connecting to Device"
 msgstr ""
 
-#: src/elektroid.c:1394
+#: src/elektroid.c:1437
 msgid "Connecting..."
 msgstr ""
 
-#: src/elektroid.c:1682
+#: src/elektroid.c:1729
 msgid "Authors"
 msgstr ""
 
-#: src/elektroid.c:1687
+#: src/elektroid.c:1734
 msgid "Libraries"
 msgstr ""
 
-#: src/elektroid.c:1691
+#: src/elektroid.c:1738
 msgid "Acknowledgements"
 msgstr ""
 
-#: src/editor.c:575
+#: src/editor.c:593
 #, c-format
 msgid "Gross tempo estimation for %d beats: %.2f BPM"
 msgstr ""
 
-#: src/editor.c:2023
+#: src/editor.c:2051
 #, c-format
 msgid "Saving “%s”..."
 msgstr ""
 
-#: src/editor.c:2026
+#: src/editor.c:2054
 msgid "Saving sample"
 msgstr ""
 
-#: src/editor.c:2145 src/editor.c:2398
+#: src/editor.c:2173 src/editor.c:2426
 msgid "Save Sample"
 msgstr ""
 
-#: src/editor.c:2239
+#: src/editor.c:2267
 msgid "Calculating..."
 msgstr ""
 
-#: src/editor.c:2304 src/guirecorder.c:80
+#: src/editor.c:2332 src/guirecorder.c:80
 msgctxt "Recording channels"
 msgid "Left"
 msgstr ""
 
-#: src/editor.c:2305 src/guirecorder.c:87
+#: src/editor.c:2333 src/guirecorder.c:87
 msgctxt "Recording channels"
 msgid "Right"
 msgstr ""
 
-#: src/editor.c:2310
+#: src/editor.c:2338
 msgctxt "Audio file"
 msgid "Channel"
 msgstr ""
 
-#: src/editor.c:2316
+#: src/editor.c:2344
 #, c-format
 msgid "Saving channel %d to “%s”..."
 msgstr ""
 
-#: src/editor.c:2373
+#: src/editor.c:2401
 msgid "Splitting channels"
 msgstr ""
 
-#: src/editor.c:2402
+#: src/editor.c:2430
 msgid "Export Sample"
 msgstr ""
 
@@ -170,62 +170,62 @@ msgstr ""
 msgid "Download"
 msgstr ""
 
-#: src/browser.c:628
+#: src/browser.c:625
 msgid "Deleting Files"
 msgstr ""
 
-#: src/browser.c:628
+#: src/browser.c:625
 msgid "Deleting..."
 msgstr ""
 
-#: src/browser.c:657
+#: src/browser.c:654
 msgid "Are you sure you want to delete the selected items?"
 msgstr ""
 
-#: src/browser.c:659
+#: src/browser.c:656
 msgid "_Delete"
 msgstr ""
 
-#: src/browser.c:728
+#: src/browser.c:725
 #, c-format
 msgid "Error while renaming to “%s”: %s."
 msgstr ""
 
-#: src/browser.c:762 res/elektroid.ui:1805 res/elektroid.ui:4865
+#: src/browser.c:759 res/elektroid.ui:1807 res/elektroid.ui:4867
 msgid "Rename"
 msgstr ""
 
-#: src/browser.c:968
+#: src/browser.c:965
 msgid "min."
 msgstr ""
 
-#: src/browser.c:1010
+#: src/browser.c:1007
 msgid "cents"
 msgstr ""
 
-#: src/browser.c:1771
+#: src/browser.c:1768
 #, c-format
 msgid "Error while creating dir “%s”: %s."
 msgstr ""
 
-#: src/browser.c:1787 res/elektroid.ui:2026 res/elektroid.ui:2490
+#: src/browser.c:1784 res/elektroid.ui:2028 res/elektroid.ui:2492
 msgid "Add Directory"
 msgstr ""
 
-#: src/browser.c:2164
+#: src/browser.c:2161
 msgid "Moving Files"
 msgstr ""
 
-#: src/browser.c:2165
+#: src/browser.c:2162
 msgid "Moving..."
 msgstr ""
 
-#: src/browser.c:2581 res/elektroid.ui:3290
+#: src/browser.c:2582 res/elektroid.ui:3292
 msgid "Tempo"
 msgstr ""
 
-#: src/browser.c:2582 res/elektroid.ui:2232 res/elektroid.ui:2723
-#: res/elektroid.ui:3327
+#: src/browser.c:2583 res/elektroid.ui:2234 res/elektroid.ui:2725
+#: res/elektroid.ui:3329
 msgid "Note"
 msgstr ""
 
@@ -238,7 +238,7 @@ msgid "Input"
 msgstr ""
 
 #. This should only be translated if a non latin alphabet is used
-#: src/mactions/autosampler.c:331 res/elektroid.ui:853
+#: src/mactions/autosampler.c:331 res/elektroid.ui:855
 msgid "Auto Sampler"
 msgstr ""
 
@@ -255,52 +255,52 @@ msgstr ""
 msgid "Error while loading “%s”: %s."
 msgstr ""
 
-#: src/mactions/backend.c:170
+#: src/mactions/backend.c:171
 msgid "Sending SysEx"
 msgstr ""
 
-#: src/mactions/backend.c:192
+#: src/mactions/backend.c:193
 msgid "Open SysEx"
 msgstr ""
 
-#: src/mactions/backend.c:196
+#: src/mactions/backend.c:197
 msgid "_Open"
 msgstr ""
 
-#: src/mactions/backend.c:200 src/mactions/backend.c:292
+#: src/mactions/backend.c:201 src/mactions/backend.c:293
 msgid "SysEx Files"
 msgstr ""
 
-#: src/mactions/backend.c:252
+#: src/mactions/backend.c:253
 #, c-format
 msgid "Error while saving “%s”: %s."
 msgstr ""
 
-#: src/mactions/backend.c:281
+#: src/mactions/backend.c:282
 msgid "Save SysEx"
 msgstr ""
 
-#: src/mactions/backend.c:283 res/elektroid.ui:3817 res/elektroid.ui:4497
+#: src/mactions/backend.c:284 res/elektroid.ui:3819 res/elektroid.ui:4499
 msgid "_Save"
 msgstr ""
 
-#: src/mactions/backend.c:287
+#: src/mactions/backend.c:288
 msgid "Received SysEx"
 msgstr ""
 
-#: src/mactions/backend.c:370
+#: src/mactions/backend.c:372
 msgid "Receiving SysEx"
 msgstr ""
 
-#: src/mactions/backend.c:382
+#: src/mactions/backend.c:384
 msgid "OS _Upgrade"
 msgstr ""
 
-#: src/mactions/backend.c:397
+#: src/mactions/backend.c:399
 msgid "_Receive SysEx"
 msgstr ""
 
-#: src/mactions/backend.c:412
+#: src/mactions/backend.c:414
 msgid "_Send SysEx"
 msgstr ""
 
@@ -355,7 +355,7 @@ msgstr ""
 msgid "MIDI device"
 msgstr ""
 
-#: src/connectors/monomachine.c:362
+#: src/connectors/monomachine.c:364
 #, c-format
 msgid ""
 "Sending waveform “%s” to slot %u. In the DIGIPRO MGR menu, select “RECEIVE” "
@@ -363,340 +363,344 @@ msgid ""
 "[EXIT/NO]."
 msgstr ""
 
-#: src/connectors/monomachine.c:367
+#: src/connectors/monomachine.c:369
 msgid "Only the first 2044 frames are used."
 msgstr ""
 
-#: src/connectors/sds.c:1368
+#: src/connectors/sds.c:1397
 msgid "SDS sampler"
 msgstr ""
 
-#: src/connectors/system.c:892
+#: src/connectors/system.c:501
+msgid "No Conversion"
+msgstr ""
+
+#: src/connectors/system.c:960
 msgid "System"
 msgstr ""
 
-#: res/elektroid.ui:818
+#: res/elektroid.ui:820
 msgid "Sample and MIDI device manager"
 msgstr ""
 
-#: res/elektroid.ui:820
+#: res/elektroid.ui:822
 msgid "translator-credits"
 msgstr ""
 
-#: res/elektroid.ui:906 res/elektroid.ui:2158 res/elektroid.ui:2644
-#: res/elektroid.ui:3766
+#: res/elektroid.ui:908 res/elektroid.ui:2160 res/elektroid.ui:2646
+#: res/elektroid.ui:3768
 msgid "Name"
 msgstr ""
 
 #. Audio channels
-#: res/elektroid.ui:933 res/elektroid.ui:2199 res/elektroid.ui:2687
-#: res/elektroid.ui:4635
+#: res/elektroid.ui:935 res/elektroid.ui:2201 res/elektroid.ui:2689
+#: res/elektroid.ui:4637
 msgid "Channels"
 msgstr ""
 
 #. Input audio monitor
-#: res/elektroid.ui:965 res/elektroid.ui:4666
+#: res/elektroid.ui:967 res/elektroid.ui:4668
 msgid "Monitor"
 msgstr ""
 
 #. Input audio monitor
-#: res/elektroid.ui:1013 res/elektroid.ui:1534
+#: res/elektroid.ui:1015 res/elektroid.ui:1536
 msgid "Normalize"
 msgstr ""
 
-#: res/elektroid.ui:1039 res/elektroid.ui:4269
+#: res/elektroid.ui:1041 res/elektroid.ui:4271
 msgid "General"
 msgstr ""
 
 #. Press key time
-#: res/elektroid.ui:1089
+#: res/elektroid.ui:1091
 msgctxt "Auto Sampler"
 msgid "Press"
 msgstr ""
 
 #. As the R in ADSR
-#: res/elektroid.ui:1102
+#: res/elektroid.ui:1104
 msgctxt "Auto Sampler"
 msgid "Release"
 msgstr ""
 
-#: res/elektroid.ui:1147 res/elektroid.ui:2188 res/elektroid.ui:2675
+#: res/elektroid.ui:1149 res/elektroid.ui:2190 res/elektroid.ui:2677
 msgid "Duration"
 msgstr ""
 
 #. Start MIDI key (note)
-#: res/elektroid.ui:1198
+#: res/elektroid.ui:1200
 msgctxt "Auto Sampler"
 msgid "Start"
 msgstr ""
 
 #. End MIDI key (note)
-#: res/elektroid.ui:1231
+#: res/elektroid.ui:1233
 msgctxt "Auto Sampler"
 msgid "End"
 msgstr ""
 
 #. Distance between different samples
-#: res/elektroid.ui:1264
+#: res/elektroid.ui:1266
 msgctxt "Auto Sampler"
 msgid "Distance"
 msgstr ""
 
 #. As in MIDI velocity
-#: res/elektroid.ui:1277
+#: res/elektroid.ui:1279
 msgctxt "Auto Sampler"
 msgid "Velocity"
 msgstr ""
 
-#: res/elektroid.ui:1291
+#: res/elektroid.ui:1293
 msgid "1"
 msgstr ""
 
-#: res/elektroid.ui:1307
+#: res/elektroid.ui:1309
 msgid "100"
 msgstr ""
 
 #. MIDI channel
-#: res/elektroid.ui:1322
+#: res/elektroid.ui:1324
 msgctxt "Auto Sampler"
 msgid "Channel"
 msgstr ""
 
-#: res/elektroid.ui:1336 res/elektroid.ui:1414
+#: res/elektroid.ui:1338 res/elektroid.ui:1416
 msgid "0"
 msgstr ""
 
 #. Device tuning in positive cents to be stored in the sample file
-#: res/elektroid.ui:1400
+#: res/elektroid.ui:1402
 msgctxt "Auto Sampler"
 msgid "Tuning"
 msgstr ""
 
-#: res/elektroid.ui:1429
+#: res/elektroid.ui:1431
 msgid "Instrument"
 msgstr ""
 
-#: res/elektroid.ui:1478
+#: res/elektroid.ui:1480
 msgid "_Start"
 msgstr ""
 
-#: res/elektroid.ui:1518 res/elektroid.ui:1636
+#: res/elektroid.ui:1520 res/elektroid.ui:1638
 msgid "Tools"
 msgstr ""
 
-#: res/elektroid.ui:1547
+#: res/elektroid.ui:1549
 msgid "Split Channels"
 msgstr ""
 
-#: res/elektroid.ui:1575 res/elektroid.ui:1744 res/elektroid.ui:4804
+#: res/elektroid.ui:1577 res/elektroid.ui:1746 res/elektroid.ui:4806
 msgid "Play"
 msgstr ""
 
-#: res/elektroid.ui:1599 res/elektroid.ui:1818 res/elektroid.ui:4878
+#: res/elektroid.ui:1601 res/elektroid.ui:1820 res/elektroid.ui:4880
 msgid "Delete"
 msgstr ""
 
-#: res/elektroid.ui:1612
+#: res/elektroid.ui:1614
 msgid "Undo"
 msgstr ""
 
-#: res/elektroid.ui:1661
+#: res/elektroid.ui:1663
 msgid "Export"
 msgstr ""
 
-#: res/elektroid.ui:1674
+#: res/elektroid.ui:1676
 msgid "Save"
 msgstr ""
 
-#: res/elektroid.ui:1687
+#: res/elektroid.ui:1689
 msgid "Save As..."
 msgstr ""
 
-#: res/elektroid.ui:1720
+#: res/elektroid.ui:1722
 msgid "Upload Selection"
 msgstr ""
 
-#: res/elektroid.ui:1768 res/elektroid.ui:4828
+#: res/elektroid.ui:1770 res/elektroid.ui:4830
 msgid "Open With External Editor"
 msgstr ""
 
-#: res/elektroid.ui:1781 res/elektroid.ui:4841
+#: res/elektroid.ui:1783 res/elektroid.ui:4843
 msgid "Show in File Manager"
 msgstr ""
 
-#: res/elektroid.ui:1861
+#: res/elektroid.ui:1863
 msgid "Show _Remote"
 msgstr ""
 
-#: res/elektroid.ui:1874
+#: res/elektroid.ui:1876
 msgid "_Preferences "
 msgstr ""
 
-#: res/elektroid.ui:1898
+#: res/elektroid.ui:1900
 msgid "_About"
 msgstr ""
 
-#: res/elektroid.ui:2005 res/elektroid.ui:2469
+#: res/elektroid.ui:2007 res/elektroid.ui:2471
 msgid "Go to Parent Directory"
 msgstr ""
 
-#: res/elektroid.ui:2047 res/elektroid.ui:2511
+#: res/elektroid.ui:2049 res/elektroid.ui:2513
 msgid "Refresh Directory"
 msgstr ""
 
-#: res/elektroid.ui:2068 res/elektroid.ui:2532
+#: res/elektroid.ui:2070 res/elektroid.ui:2534
 msgid "Search"
 msgstr ""
 
-#: res/elektroid.ui:2174 res/elektroid.ui:2660 res/elektroid.ui:4461
-#: res/elektroid.ui:4892
+#: res/elektroid.ui:2176 res/elektroid.ui:2662 res/elektroid.ui:4463
+#: res/elektroid.ui:4894
 msgid "Tags"
 msgstr ""
 
-#: res/elektroid.ui:2210 res/elektroid.ui:2699
+#: res/elektroid.ui:2212 res/elektroid.ui:2701
 msgid "Rate"
 msgstr ""
 
-#: res/elektroid.ui:2221 res/elektroid.ui:2711
+#: res/elektroid.ui:2223 res/elektroid.ui:2713
 msgid "Format"
 msgstr ""
 
-#: res/elektroid.ui:2243 res/elektroid.ui:2735
+#: res/elektroid.ui:2245 res/elektroid.ui:2737
 msgid "Samples"
 msgstr ""
 
-#: res/elektroid.ui:2254 res/elektroid.ui:2747
+#: res/elektroid.ui:2256 res/elektroid.ui:2749
 msgid "Information"
 msgstr ""
 
-#: res/elektroid.ui:2267 res/elektroid.ui:2762
+#: res/elektroid.ui:2269 res/elektroid.ui:2764
 msgid "Size"
 msgstr ""
 
-#: res/elektroid.ui:2363
+#: res/elektroid.ui:2365
 msgid "Refresh Devices"
 msgstr ""
 
 #. It is recommended to split the text in two lines if it is too long
-#: res/elektroid.ui:2986
+#: res/elektroid.ui:2988
 msgid "Auto play"
 msgstr ""
 
-#: res/elektroid.ui:3042
+#: res/elektroid.ui:3044
 msgid "Edited sample"
 msgstr ""
 
-#: res/elektroid.ui:3067
+#: res/elektroid.ui:3069
 msgid "Beat subdivisions"
 msgstr ""
 
-#: res/elektroid.ui:3069
+#: res/elektroid.ui:3071
 msgid "Subdivisions"
 msgstr ""
 
-#: res/elektroid.ui:3106
+#: res/elektroid.ui:3108
 msgid "Playing mix depends on the remote channels"
 msgstr ""
 
 #. It is recommended to split the text in two lines if it is too long
-#: res/elektroid.ui:3108
+#: res/elektroid.ui:3110
 msgid ""
 "Mix depending\n"
 "on remote"
 msgstr ""
 
-#: res/elektroid.ui:3197
+#: res/elektroid.ui:3199
 msgid "Metre"
 msgstr ""
 
-#: res/elektroid.ui:3254
+#: res/elektroid.ui:3256
 msgid "Beats"
 msgstr ""
 
-#: res/elektroid.ui:3379
+#: res/elektroid.ui:3381
 msgid "Manage Tags"
 msgstr ""
 
-#: res/elektroid.ui:3466
+#: res/elektroid.ui:3468
 msgid "Status"
 msgstr ""
 
-#: res/elektroid.ui:3477
+#: res/elektroid.ui:3479
 msgid "Type"
 msgstr ""
 
-#: res/elektroid.ui:3498
+#: res/elektroid.ui:3500
 msgid "Source"
 msgstr ""
 
-#: res/elektroid.ui:3512
+#: res/elektroid.ui:3514
 msgid "Destination"
 msgstr ""
 
-#: res/elektroid.ui:3527
+#: res/elektroid.ui:3529
 msgid "Progress"
 msgstr ""
 
-#: res/elektroid.ui:3559
+#: res/elektroid.ui:3561
 msgid "Cancel Tasks"
 msgstr ""
 
-#: res/elektroid.ui:3580
+#: res/elektroid.ui:3582
 msgid "Remove Queued Tasks"
 msgstr ""
 
-#: res/elektroid.ui:3601
+#: res/elektroid.ui:3603
 msgid "Clear Finished Tasks"
 msgstr ""
 
-#: res/elektroid.ui:3844
+#: res/elektroid.ui:3846
 msgid "Preferences"
 msgstr ""
 
-#: res/elektroid.ui:3896
+#: res/elektroid.ui:3898
 msgid "Play sample while loading"
 msgstr ""
 
-#: res/elektroid.ui:3924
+#: res/elektroid.ui:3926
 msgid "Use floating point samples"
 msgstr ""
 
-#: res/elektroid.ui:3952
+#: res/elektroid.ui:3954
 msgid "Buffer length"
 msgstr ""
 
-#: res/elektroid.ui:3986
+#: res/elektroid.ui:3988
 msgid "Show playback cursor"
 msgstr ""
 
-#: res/elektroid.ui:4051
+#: res/elektroid.ui:4053
 msgid "Stop device when connecting"
 msgstr ""
 
-#: res/elektroid.ui:4115
+#: res/elektroid.ui:4117
 msgid "Calculate directory sizes"
 msgstr ""
 
-#: res/elektroid.ui:4142
+#: res/elektroid.ui:4144
 msgid "Slows down browsing, especially on connected devices."
 msgstr ""
 
-#: res/elektroid.ui:4172
+#: res/elektroid.ui:4174
 msgid "Use safety questions"
 msgstr ""
 
 #. Sound is a type of data in Elektron devices so it is better not to translate these words or quote them.
-#: res/elektroid.ui:4222
+#: res/elektroid.ui:4224
 msgid "Load sound and preset tags"
 msgstr ""
 
-#: res/elektroid.ui:4293 res/elektroid.ui:4961
+#: res/elektroid.ui:4295 res/elektroid.ui:4963
 msgid "Structures"
 msgstr ""
 
 #. The text should be splitted in two lines.
 #. Use same noun as in the subjective characteristics translation.
-#: res/elektroid.ui:4305 res/elektroid.ui:4973
+#: res/elektroid.ui:4307 res/elektroid.ui:4975
 msgid ""
 "Objective\n"
 "Characteristics"
@@ -704,38 +708,38 @@ msgstr ""
 
 #. The text should be splitted in two lines.
 #. Use same noun as in the objective characteristics translation.
-#: res/elektroid.ui:4319 res/elektroid.ui:5002
+#: res/elektroid.ui:4321 res/elektroid.ui:5004
 msgid ""
 "Subjective\n"
 "Characteristics"
 msgstr ""
 
-#: res/elektroid.ui:4333 res/elektroid.ui:5031
+#: res/elektroid.ui:4335 res/elektroid.ui:5033
 msgid "Instruments"
 msgstr ""
 
-#: res/elektroid.ui:4345 res/elektroid.ui:5058
+#: res/elektroid.ui:4347 res/elektroid.ui:5060
 msgid "Genres"
 msgstr ""
 
-#: res/elektroid.ui:4607
+#: res/elektroid.ui:4609
 msgid "Record Channels"
 msgstr ""
 
-#: res/elektroid.ui:4738
+#: res/elektroid.ui:4740
 msgid "_Record"
 msgstr ""
 
-#: res/elektroid.ui:4780
+#: res/elektroid.ui:4782
 msgid "Download Selection"
 msgstr ""
 
 #. As in custom tags
-#: res/elektroid.ui:4949
+#: res/elektroid.ui:4951
 msgid "Custom"
 msgstr ""
 
-#: res/elektroid.ui:5109
+#: res/elektroid.ui:5111
 msgid "_Accept"
 msgstr ""
 

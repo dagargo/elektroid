@@ -1306,7 +1306,7 @@ elektroid_fill_fs_combo_bg (gpointer data)
 					     FS_LIST_STORE_ICON_FIELD,
 					     fs_ops->gui_icon,
 					     FS_LIST_STORE_NAME_FIELD,
-					     fs_ops->gui_name, -1);
+					     _(fs_ops->gui_name), -1);
 	}
       e = e->next;
     }

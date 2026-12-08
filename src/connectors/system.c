@@ -58,8 +58,9 @@ system_get_upload_path (struct backend *backend,
 }
 
 static gint
-system_binary_upload (struct backend *backend, const gchar *path,
-		      struct idata *idata, struct task_control *control)
+system_no_conversion_upload (struct backend *backend, const gchar *path,
+			     struct idata *idata,
+			     struct task_control *control)
 {
   gint err;
 
@@ -76,8 +77,9 @@ system_binary_upload (struct backend *backend, const gchar *path,
 }
 
 static gint
-system_binary_download (struct backend *backend, const gchar *path,
-			struct idata *idata, struct task_control *control)
+system_no_conversion_download (struct backend *backend, const gchar *path,
+			       struct idata *idata,
+			       struct task_control *control)
 {
   gint err;
 
@@ -472,7 +474,7 @@ system_file_exists (struct backend *backend, const gchar *path)
 
 enum system_fs
 {
-  FS_SYSTEM_SAMPLES_BINARY,
+  FS_SYSTEM_SAMPLES_NO_CONVERSION,
   FS_SYSTEM_SAMPLES_STEREO_48K_16B,
   FS_SYSTEM_SAMPLES_MONO_48K_16B,
   FS_SYSTEM_SAMPLES_STEREO_44K1_16B,
@@ -490,13 +492,13 @@ enum system_fs
   FS_SYSTEM_SAMPLES_MONO_8K_8B,
 };
 
-const struct fs_operations FS_SYSTEM_SAMPLES_BINARY_OPERATIONS = {
-  .id = FS_SYSTEM_SAMPLES_BINARY,
+const struct fs_operations FS_SYSTEM_SAMPLES_NO_CONVERSION_OPERATIONS = {
+  .id = FS_SYSTEM_SAMPLES_NO_CONVERSION,
   .options = FS_OPTION_SAMPLE_EDITOR | FS_OPTION_STEREO |
     FS_OPTION_SHOW_SIZE_COLUMN | FS_OPTION_SHOW_SAMPLE_COLUMNS |
     FS_OPTION_ALLOW_SEARCH,
-  .name = "binary",
-  .gui_name = "Binary",
+  .name = "no-conversion",
+  .gui_name = N_("No Conversion"),
   .gui_icon = FS_ICON_WAVE,
   .file_icon = FS_ICON_WAVE,
   .readdir = system_samples_read_dir,
@@ -505,8 +507,8 @@ const struct fs_operations FS_SYSTEM_SAMPLES_BINARY_OPERATIONS = {
   .delete = system_delete,
   .rename = system_rename,
   .move = system_rename,
-  .download = system_binary_download,
-  .upload = system_binary_upload,
+  .download = system_no_conversion_download,
+  .upload = system_no_conversion_upload,
   .load = common_file_load,
   .save = common_file_save,
   .get_upload_path = system_get_upload_path,
@@ -530,7 +532,7 @@ const struct fs_operations FS_SYSTEM_SAMPLES_STEREO_48K_16B_OPERATIONS = {
   .delete = system_delete,
   .rename = system_rename,
   .move = system_rename,
-  .download = system_binary_download,
+  .download = system_no_conversion_download,
   .upload = system_upload,
   .load = system_load_stereo_48k_16b,
   .save = common_file_save,
@@ -555,7 +557,7 @@ const struct fs_operations FS_SYSTEM_SAMPLES_MONO_48K_16B_OPERATIONS = {
   .delete = system_delete,
   .rename = system_rename,
   .move = system_rename,
-  .download = system_binary_download,
+  .download = system_no_conversion_download,
   .upload = system_upload,
   .load = system_load_mono_48k_16b,
   .save = common_file_save,
@@ -580,7 +582,7 @@ const struct fs_operations FS_SYSTEM_SAMPLES_STEREO_44K1_16B_OPERATIONS = {
   .delete = system_delete,
   .rename = system_rename,
   .move = system_rename,
-  .download = system_binary_download,
+  .download = system_no_conversion_download,
   .upload = system_upload,
   .load = system_load_stereo_44k1_16b,
   .save = common_file_save,
@@ -605,7 +607,7 @@ const struct fs_operations FS_SYSTEM_SAMPLES_MONO_44K1_16B_OPERATIONS = {
   .delete = system_delete,
   .rename = system_rename,
   .move = system_rename,
-  .download = system_binary_download,
+  .download = system_no_conversion_download,
   .upload = system_upload,
   .load = system_load_mono_44k1_16b,
   .save = common_file_save,
@@ -630,7 +632,7 @@ const struct fs_operations FS_SYSTEM_SAMPLES_STEREO_44K1_24B_OPERATIONS = {
   .delete = system_delete,
   .rename = system_rename,
   .move = system_rename,
-  .download = system_binary_download,
+  .download = system_no_conversion_download,
   .upload = system_upload_24_bits,
   .load = system_load_stereo_44k1_24b,
   .save = common_file_save,
@@ -655,7 +657,7 @@ const struct fs_operations FS_SYSTEM_SAMPLES_MONO_44K1_24B_OPERATIONS = {
   .delete = system_delete,
   .rename = system_rename,
   .move = system_rename,
-  .download = system_binary_download,
+  .download = system_no_conversion_download,
   .upload = system_upload_24_bits,
   .load = system_load_mono_44k1_24b,
   .save = common_file_save,
@@ -680,7 +682,7 @@ const struct fs_operations FS_SYSTEM_SAMPLES_STEREO_441K_8B_OPERATIONS = {
   .delete = system_delete,
   .rename = system_rename,
   .move = system_rename,
-  .download = system_binary_download,
+  .download = system_no_conversion_download,
   .upload = system_upload_8_bits,
   .load = system_load_stereo_44k1_16b,
   .save = common_file_save,
@@ -705,7 +707,7 @@ const struct fs_operations FS_SYSTEM_SAMPLES_MONO_44K1_8B_OPERATIONS = {
   .delete = system_delete,
   .rename = system_rename,
   .move = system_rename,
-  .download = system_binary_download,
+  .download = system_no_conversion_download,
   .upload = system_upload_8_bits,
   .load = system_load_mono_44k1_16b,
   .save = common_file_save,
@@ -730,7 +732,7 @@ const struct fs_operations FS_SYSTEM_SAMPLES_MONO_32K_16B_OPERATIONS = {
   .delete = system_delete,
   .rename = system_rename,
   .move = system_rename,
-  .download = system_binary_download,
+  .download = system_no_conversion_download,
   .upload = system_upload,
   .load = system_load_mono_32k_16b,
   .save = common_file_save,
@@ -755,7 +757,7 @@ const struct fs_operations FS_SYSTEM_SAMPLES_MONO_31K25_16B_OPERATIONS = {
   .delete = system_delete,
   .rename = system_rename,
   .move = system_rename,
-  .download = system_binary_download,
+  .download = system_no_conversion_download,
   .upload = system_upload,
   .load = system_load_mono_31k25_16b,
   .save = common_file_save,
@@ -780,7 +782,7 @@ const struct fs_operations FS_SYSTEM_SAMPLES_MONO_22K05_16B_OPERATIONS = {
   .delete = system_delete,
   .rename = system_rename,
   .move = system_rename,
-  .download = system_binary_download,
+  .download = system_no_conversion_download,
   .upload = system_upload,
   .load = system_load_mono_22k05_16b,
   .save = common_file_save,
@@ -805,7 +807,7 @@ const struct fs_operations FS_SYSTEM_SAMPLES_MONO_16K_16B_OPERATIONS = {
   .delete = system_delete,
   .rename = system_rename,
   .move = system_rename,
-  .download = system_binary_download,
+  .download = system_no_conversion_download,
   .upload = system_upload,
   .load = system_load_mono_16k_16b,
   .save = common_file_save,
@@ -830,7 +832,7 @@ const struct fs_operations FS_SYSTEM_SAMPLES_MONO_16K_8B_OPERATIONS = {
   .delete = system_delete,
   .rename = system_rename,
   .move = system_rename,
-  .download = system_binary_download,
+  .download = system_no_conversion_download,
   .upload = system_upload_8_bits,
   .load = system_load_mono_16k_16b,
   .save = common_file_save,
@@ -855,7 +857,7 @@ const struct fs_operations FS_SYSTEM_SAMPLES_MONO_8K_16B_OPERATIONS = {
   .delete = system_delete,
   .rename = system_rename,
   .move = system_rename,
-  .download = system_binary_download,
+  .download = system_no_conversion_download,
   .upload = system_upload,
   .load = system_load_mono_8k_16b,
   .save = common_file_save,
@@ -880,7 +882,7 @@ const struct fs_operations FS_SYSTEM_SAMPLES_MONO_8K_8B_OPERATIONS = {
   .delete = system_delete,
   .rename = system_rename,
   .move = system_rename,
-  .download = system_binary_download,
+  .download = system_no_conversion_download,
   .upload = system_upload_8_bits,
   .load = system_load_mono_8k_16b,
   .save = common_file_save,
@@ -939,7 +941,7 @@ system_get_storage_stats (struct backend *backend, guint8 type,
 static gint
 system_handshake (struct backend *backend)
 {
-  gslist_fill (&backend->fs_ops, &FS_SYSTEM_SAMPLES_BINARY_OPERATIONS,
+  gslist_fill (&backend->fs_ops, &FS_SYSTEM_SAMPLES_NO_CONVERSION_OPERATIONS,
 	       &FS_SYSTEM_SAMPLES_STEREO_48K_16B_OPERATIONS,
 	       &FS_SYSTEM_SAMPLES_MONO_48K_16B_OPERATIONS,
 	       &FS_SYSTEM_SAMPLES_STEREO_44K1_16B_OPERATIONS,
