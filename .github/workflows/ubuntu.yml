@@ -17,5 +17,6 @@ jobs:
       with:
         version: 2026.10.3
         bootstrap: true
+        bootstrap_args: "--update --yes"
     - name: build and test
       run: mise run ci
