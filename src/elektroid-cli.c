@@ -52,7 +52,7 @@ static struct controllable controllable;	//Used for CLI control for operations t
 static gchar *connector, *fs, *op;
 
 static const struct fs_operations *fs_ops;
-static const gchar *current_path_progress;
+static const gchar *current_dir_progress;
 static gboolean connected_to_tty;
 static gboolean same_line_progress;
 static gboolean use_audio;
@@ -98,7 +98,7 @@ print_progress (struct task_control *task_control)
 {
   gint progress = task_control->progress * 100;
   const gchar *end = same_line_progress ? "\r" : "\n";
-  fprintf (stderr, "%s: %3d %%%s", current_path_progress, progress, end);
+  fprintf (stderr, "%s: %3d %%%s", current_dir_progress, progress, end);
   if (same_line_progress)
     {
       fflush (stderr);
@@ -228,6 +228,44 @@ cli_print_item (struct item_iterator *iter, struct backend *backend,
 	  DEFAULT_PRINT_COL_NAME_LEN, iter->item.name,
 	  info ? " [ " : "",
 	  info ? iter->item.object_info : "", info ? " ]" : "");
+}
+
+static gchar *
+cli_get_abs_path (const gchar *path, const gchar *current_dir)
+{
+  if (path && g_path_is_absolute (path))
+    {
+      return g_strdup (path);
+    }
+  else
+    {
+      gchar *full = g_build_path ("/", current_dir, path ? path : "", NULL);
+      gchar *abs_path = g_canonicalize_filename (full, "/");
+      g_free (full);
+      return abs_path;
+    }
+}
+
+static gint
+cli_check_dir (const gchar *dir, const gchar *current_dir)
+{
+  gint err;
+  gchar *abs_dir;
+  struct item_iterator iter;
+
+  abs_dir = cli_get_abs_path (dir, current_dir);
+
+  RETURN_IF_NULL (fs_ops->readdir);
+  RETURN_IF_NULL (fs_ops->get_exts);
+  err = fs_ops->readdir (&backend, &iter, abs_dir, NULL);
+  if (!err)
+    {
+      item_iterator_free (&iter);
+    }
+
+  g_free (abs_dir);
+
+  return err;
 }
 
 static gint
@@ -660,7 +698,7 @@ cli_download_item (const gchar *src_path, const gchar *dst_path)
 
   controllable_set_active (&task_control.controllable, TRUE);
   task_control.callback = print_progress;
-  current_path_progress = src_path;
+  current_dir_progress = src_path;
 
   err = fs_ops->download (&backend, src_path, &idata, &task_control);
   if (err)
@@ -828,7 +866,7 @@ cli_cmd_ul (const gchar *src_path, const gchar *dst_path)
 
   controllable_set_active (&task_control.controllable, TRUE);
   task_control.callback = print_progress;
-  current_path_progress = src_path;
+  current_dir_progress = src_path;
 
   err = fs_ops->load (&backend, src_path, &idata, &task_control);
   if (err)
@@ -1018,7 +1056,7 @@ cli_play (int argc, gchar *argv[], int *optind)
 
   controllable_set_active (&task_control.controllable, TRUE);
   task_control.callback = print_progress;
-  current_path_progress = audio_file;
+  current_dir_progress = audio_file;
 
   task_control_reset (&task_control, 1);
 
@@ -1063,7 +1101,7 @@ cli_record (int argc, gchar *argv[], int *optind)
 
   controllable_set_active (&task_control.controllable, TRUE);
   task_control.callback = print_progress;
-  current_path_progress = audio_file;
+  current_dir_progress = audio_file;
 
   task_control_reset (&task_control, 1);
 
@@ -1098,7 +1136,7 @@ cli_end (int sig)
 static void
 cli_print_help_cmd (const gchar *cmd, const gchar *args, const gchar *desc)
 {
-  fprintf (stderr, "  %s%s%s%s%s: %s\n", connected_to_tty ? "\033[1m" : "",
+  fprintf (stderr, "    %s%s%s%s%s: %s\n", connected_to_tty ? "\033[1m" : "",
 	   cmd, connected_to_tty ? "\033[0m" : "", args ? " " : "",
 	   args ? args : "", desc);
 }
@@ -1108,9 +1146,10 @@ cli_print_help (const gchar *argv0)
 {
   gchar *exec_name = g_path_get_basename (argv0);
   fprintf (stderr, "%s\n", PACKAGE_STRING);
-  fprintf (stderr, "Usage: %s [ -v ] command\n", exec_name);
+  fprintf (stderr, "Usage (command):\n");
+  fprintf (stderr, "  %s [ -v ] command\n", exec_name);
   fprintf (stderr, "\n");
-  fprintf (stderr, "Device commands:\n");
+  fprintf (stderr, "  Device commands:\n");
   cli_print_help_cmd ("ld", NULL, "List devices");
   cli_print_help_cmd ("info", "device_number", "Show device info");
   cli_print_help_cmd ("df", "device_number",
@@ -1125,8 +1164,8 @@ cli_print_help (const gchar *argv0)
   cli_print_help_cmd ("record", "file", "Record into file");
   fprintf (stderr, "\n");
   fprintf (stderr,
-	   "Filesystem commands take the form connector:filesystem:operation parameters\n");
-  fprintf (stderr, "Filesystem operations:\n");
+	   "  Filesystem commands take the form connector:filesystem:operation parameters\n");
+  fprintf (stderr, "  Filesystem operations:\n");
   cli_print_help_cmd ("ls", "device_number:path_to_directory",
 		      "List directory");
   cli_print_help_cmd ("mkdir", "device_number:path_to_directory",
@@ -1152,6 +1191,15 @@ cli_print_help (const gchar *argv0)
   cli_print_help_cmd ("sw",
 		      "device_number:path_to_file device_number:path_to_file",
 		      "Swap files");
+  fprintf (stderr, "\n");
+  fprintf (stderr, "Usage (filesystem operations CLI):\n");
+  fprintf (stderr, "  %s [ -v ] connector:filesystem device_number\n",
+	   exec_name);
+  fprintf (stderr,
+	   "  All filesystem commands are allowed plus 'cd' and 'pwd'.\n");
+  fprintf (stderr,
+	   "  Relative paths are resolved against the current directory.\n");
+  fprintf (stderr, "\n");
   g_free (exec_name);
 }
 
@@ -1283,13 +1331,37 @@ cli_try_fs_command (int argc, gchar *argv[], const gchar *command, gint *err)
   return is_fs_command;
 }
 
+static void
+cli_shell_check_and_set_current_dir (const gchar *dir, gchar **current_dir)
+{
+  if (strlen (dir))
+    {
+      if (cli_check_dir (dir, *current_dir))
+	{
+	  error_print ("Invalid directory '%s'", dir);
+	}
+      else
+	{
+	  g_free (*current_dir);
+	  gchar *new_dir = g_strdup (dir);
+	  gint last_char = strlen (new_dir) - 1;
+	  if (strlen (new_dir) > 1 && new_dir[last_char] == '/')
+	    {
+	      new_dir[last_char] = 0;
+	    }
+	  *current_dir = new_dir;
+	}
+    }
+}
+
 static gboolean
 cli_try_shell (int argc, gchar *argv[], const gchar *command, gint *err)
 {
   gsize len;
   gchar *line;
+  gchar *current_dir;
   GError *error = NULL;
-  const gchar *device_id;
+  const gchar *device_path;
   GIOChannel *stdin_channel;
 
   *err = command_set_parts (command, &connector, &fs, NULL);
@@ -1305,22 +1377,27 @@ cli_try_shell (int argc, gchar *argv[], const gchar *command, gint *err)
     }
   else
     {
-      device_id = argv[optind];
+      device_path = argv[optind];
       optind++;
     }
 
-  *err = cli_init_backend (device_id);
+  *err = cli_init_backend (device_path);
   if (*err)
     {
       return EXIT_FAILURE;
     }
+
+  current_dir = strdup ("/");
+  cli_shell_check_and_set_current_dir (cli_get_path (device_path),
+				       &current_dir);
 
   stdin_channel = g_io_channel_unix_new (fileno (stdin));
   while (1)
     {
       if (isatty (fileno (stdin)))
 	{
-	  g_printf ("%s:%s> ", connector, fs);
+	  g_printf ("%s %s:%s %s> ", backend.name, connector, fs,
+		    current_dir);
 	  fflush (stdout);
 	}
 
@@ -1342,48 +1419,96 @@ cli_try_shell (int argc, gchar *argv[], const gchar *command, gint *err)
 	      g_shell_parse_argv (*cmd, NULL, &parts, NULL);
 
 	      debug_print (1, "Running command '%s'...", *cmd);
-
-	      if (g_strv_contains (CMD_ALIAS_LIST, parts[0]) && parts[1])
+	      if (!strcmp (parts[0], "pwd") && !parts[1])
 		{
-		  cli_cmd_list (parts[1]);
+		  printf ("%s\n", current_dir);
+		}
+	      else if (!strcmp (parts[0], "cd") && parts[1])
+		{
+		  if (parts[1][0] == '/')
+		    {
+		      cli_shell_check_and_set_current_dir (parts[1],
+							   &current_dir);
+		    }
+		  else if (!strcmp (parts[1], ".."))
+		    {
+		      gchar *parent = g_path_get_dirname (current_dir);
+		      g_free (current_dir);
+		      current_dir = parent;
+		    }
+		  else if (!strcmp (parts[1], "."))
+		    {
+		      // Nothing to do here.
+		    }
+		  else
+		    {
+		      gchar *abs_path =
+			cli_get_abs_path (parts[1], current_dir);
+		      cli_shell_check_and_set_current_dir (abs_path,
+							   &current_dir);
+		      g_free (abs_path);
+		    }
+		  debug_print (1, "pwd: %s", current_dir);
+		}
+	      else if (g_strv_contains (CMD_ALIAS_LIST, parts[0]))
+		{
+		  gchar *abs_path = cli_get_abs_path (parts[1], current_dir);
+		  cli_cmd_list (abs_path);
+		  g_free (abs_path);
 		}
 	      else if (g_strv_contains (CMD_ALIAS_MKDIR, parts[0])
 		       && parts[1])
 		{
-		  cli_cmd_path (GET_FS_OPS_OFFSET (mkdir), parts[1]);
+		  gchar *abs_path = cli_get_abs_path (parts[1], current_dir);
+		  cli_cmd_path (GET_FS_OPS_OFFSET (mkdir), abs_path);
+		  g_free (abs_path);
 		}
 	      else if (g_strv_contains (CMD_ALIAS_RM, parts[0]) && parts[1])
 		{
-		  cli_cmd_path (GET_FS_OPS_OFFSET (delete), parts[1]);
+		  gchar *abs_path = cli_get_abs_path (parts[1], current_dir);
+		  cli_cmd_path (GET_FS_OPS_OFFSET (delete), abs_path);
+		  g_free (abs_path);
 		}
 	      else if (g_strv_contains (CMD_ALIAS_DL, parts[0]) && parts[1])
 		{
-		  cli_cmd_dl (parts[1], parts[2] ? parts[2] : ".", 0);
+		  gchar *abs_path = cli_get_abs_path (parts[1], current_dir);
+		  cli_cmd_dl (abs_path, parts[2] ? parts[2] : ".", 0);
+		  g_free (abs_path);
 		}
 	      else if (g_strv_contains (CMD_ALIAS_RDL, parts[0]) && parts[1])
 		{
-		  cli_cmd_dl (parts[1], parts[2] ? parts[2] : ".", 1);
+		  gchar *abs_path = cli_get_abs_path (parts[1], current_dir);
+		  cli_cmd_dl (abs_path, parts[2] ? parts[2] : ".", 1);
+		  g_free (abs_path);
 		}
 	      else if (g_strv_contains (CMD_ALIAS_UL, parts[0]) && parts[1]
 		       && parts[2])
 		{
-		  cli_cmd_ul (parts[1], parts[2]);
+		  gchar *abs_path = cli_get_abs_path (parts[1], current_dir);
+		  cli_cmd_ul (abs_path, parts[2]);
+		  g_free (abs_path);
 		}
 	      else if (g_strv_contains (CMD_ALIAS_CL, parts[0]) && parts[1])
 		{
-		  cli_cmd_path (GET_FS_OPS_OFFSET (delete), parts[1]);
+		  gchar *abs_path = cli_get_abs_path (parts[1], current_dir);
+		  cli_cmd_path (GET_FS_OPS_OFFSET (delete), abs_path);
+		  g_free (abs_path);
 		}
 	      else if (g_strv_contains (CMD_ALIAS_CP, parts[0]) && parts[1]
 		       && parts[2])
 		{
-		  cli_cmd_src_dst (GET_FS_OPS_OFFSET (copy), parts[1],
+		  gchar *abs_path = cli_get_abs_path (parts[1], current_dir);
+		  cli_cmd_src_dst (GET_FS_OPS_OFFSET (copy), abs_path,
 				   parts[2]);
+		  g_free (abs_path);
 		}
 	      else if (g_strv_contains (CMD_ALIAS_SW, parts[0]) && parts[1]
 		       && parts[2])
 		{
-		  cli_cmd_src_dst (GET_FS_OPS_OFFSET (swap), parts[1],
+		  gchar *abs_path = cli_get_abs_path (parts[1], current_dir);
+		  cli_cmd_src_dst (GET_FS_OPS_OFFSET (swap), abs_path,
 				   parts[2]);
+		  g_free (abs_path);
 		}
 	      else if (g_strv_contains (CMD_ALIAS_MV, parts[0]) && parts[1]
 		       && parts[2] && (fs_ops->move || fs_ops->rename))
@@ -1391,7 +1516,13 @@ cli_try_shell (int argc, gchar *argv[], const gchar *command, gint *err)
 		  gssize member_offset =
 		    fs_ops->move ? GET_FS_OPS_OFFSET (move) :
 		    GET_FS_OPS_OFFSET (rename);
-		  cli_cmd_src_dst (member_offset, parts[1], parts[2]);
+		  gchar *abs_path_src = cli_get_abs_path (parts[1],
+							  current_dir);
+		  gchar *abs_path_dst = cli_get_abs_path (parts[2],
+							  current_dir);
+		  cli_cmd_src_dst (member_offset, abs_path_src, abs_path_dst);
+		  g_free (abs_path_src);
+		  g_free (abs_path_dst);
 		}
 	      else if (!strcmp (parts[0], "exit"))
 		{
@@ -1427,6 +1558,7 @@ cli_try_shell (int argc, gchar *argv[], const gchar *command, gint *err)
 
 end:
   g_io_channel_unref (stdin_channel);
+  g_free (current_dir);
 
   return TRUE;
 }

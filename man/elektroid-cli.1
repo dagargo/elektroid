@@ -120,6 +120,15 @@ Copy file
 \fBsw\fR device_number:path_to_file device_number:path_to_file
 Swap files
 
+.SH SHELL
+It is possible to run an interactive shell when the connector, colon (':') and the filesystem are passed together with the device_number.
+All the filesystem commands are allowed plus 'cd' and 'pwd'.
+Relative paths are resolved against the current directory.
+
+.SH OPTIONS
+.TP
+\fB\-v\fR give verbose output. Use it more than once for more verbosity.
+
 .SH OPTIONS
 .TP
 \fB\-v\fR give verbose output. Use it more than once for more verbosity.
