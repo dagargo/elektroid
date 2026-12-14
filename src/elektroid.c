@@ -1921,6 +1921,8 @@ main (int argc, char *argv[])
 
   preferences_load ();
 
+  g_set_prgname ("io.github.dagargo.Elektroid");
+
   app = gtk_application_new ("io.github.dagargo.Elektroid",
 			     G_APPLICATION_NON_UNIQUE);
 
