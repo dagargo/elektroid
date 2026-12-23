@@ -984,7 +984,6 @@ sds_next_sample_dentry (struct item_iterator *iter)
   common_slot_set_slot_padded (&iter->item, 3);
   iter->item.type = ITEM_TYPE_FILE;
   iter->item.size = -1;
-  (iterator_data->next)++;
 
   if (data->name_extension)
     {
@@ -997,6 +996,8 @@ sds_next_sample_dentry (struct item_iterator *iter)
     {
       iter->item.name[0] = 0;
     }
+	
+  (iterator_data->next)++;
 
   return 0;
 }
