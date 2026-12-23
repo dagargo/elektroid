@@ -1108,13 +1108,13 @@ cli_record (int argc, gchar *argv[], int *optind)
   audio_init_and_wait ();
   use_audio = TRUE;
   audio_record_and_wait (RECORD_STEREO, &task_control);
-  audio_destroy ();
 
   task_control.part++;
   complete_progress (0);
 
   sample_save_to_file (audio_file, &audio.sample, NULL,
 		       SF_FORMAT_WAV | sample_get_internal_format ());
+  audio_destroy ();
 
   return 0;
 }
