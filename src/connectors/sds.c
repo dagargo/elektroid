@@ -996,7 +996,7 @@ sds_next_sample_dentry (struct item_iterator *iter)
     {
       iter->item.name[0] = 0;
     }
-	
+
   (iterator_data->next)++;
 
   return 0;
