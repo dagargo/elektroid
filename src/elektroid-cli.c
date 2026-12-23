@@ -1035,24 +1035,12 @@ cli_receive (int argc, gchar *argv[], int *optind)
 }
 
 static gint
-cli_play (int argc, gchar *argv[], int *optind)
+cli_cmd_play (const gchar *audio_file)
 {
   gint err;
   struct idata sample;
-  const gchar *audio_file;
   struct sample_info sample_info_src;
   struct sample_load_opts sample_load_opts;
-
-  if (*optind == argc)
-    {
-      error_print ("Source file missing");
-      return EXIT_FAILURE;
-    }
-  else
-    {
-      audio_file = argv[*optind];
-      (*optind)++;
-    }
 
   controllable_set_active (&task_control.controllable, TRUE);
   task_control.callback = print_progress;
@@ -1084,7 +1072,7 @@ cli_play (int argc, gchar *argv[], int *optind)
 }
 
 static gint
-cli_record (int argc, gchar *argv[], int *optind)
+cli_play (int argc, gchar *argv[], int *optind)
 {
   const gchar *audio_file;
 
@@ -1099,6 +1087,12 @@ cli_record (int argc, gchar *argv[], int *optind)
       (*optind)++;
     }
 
+  return cli_cmd_play (audio_file);
+}
+
+static gint
+cli_cmd_record (const gchar *audio_file)
+{
   controllable_set_active (&task_control.controllable, TRUE);
   task_control.callback = print_progress;
   current_dir_progress = audio_file;
@@ -1117,6 +1111,25 @@ cli_record (int argc, gchar *argv[], int *optind)
   audio_destroy ();
 
   return 0;
+}
+
+static gint
+cli_record (int argc, gchar *argv[], int *optind)
+{
+  const gchar *audio_file;
+
+  if (*optind == argc)
+    {
+      error_print ("Destination file missing");
+      return EXIT_FAILURE;
+    }
+  else
+    {
+      audio_file = argv[*optind];
+      (*optind)++;
+    }
+
+  return cli_cmd_record (audio_file);
 }
 
 #if defined(__linux__)
@@ -1523,6 +1536,20 @@ cli_try_shell (int argc, gchar *argv[], const gchar *command, gint *err)
 		  cli_cmd_src_dst (member_offset, abs_path_src, abs_path_dst);
 		  g_free (abs_path_src);
 		  g_free (abs_path_dst);
+		}
+	      else if (!strcmp (parts[0], "play") && parts[1] &&
+		       (fs_ops->options & FS_OPTION_SAMPLE_EDITOR))
+		{
+		  gchar *abs_path = cli_get_abs_path (parts[1], current_dir);
+		  cli_cmd_play (abs_path);
+		  g_free (abs_path);
+		}
+	      else if (!strcmp (parts[0], "record") && parts[1] &&
+		       (fs_ops->options & FS_OPTION_SAMPLE_EDITOR))
+		{
+		  gchar *abs_path = cli_get_abs_path (parts[1], current_dir);
+		  cli_cmd_record (abs_path);
+		  g_free (abs_path);
 		}
 	      else if (!strcmp (parts[0], "exit"))
 		{
